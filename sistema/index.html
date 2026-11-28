@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЕГМ · Единая система</title>
+<style>/* ЕГМ · дизайн-токены и ядро. Один акцент (--or) — только для логотипа и активного пункта меню. */
+:root{
+  --or:#E3120B;--or2:#c20e08;--orl:#fdf0ef;
+  --gr:#141518;--gr2:#4b5159;--mut:#6c727a;
+  --line:#e8e8ec;--line2:#f0f0f3;--bg:#f5f5f7;--surf:#fff;--hov:#f6f6f8;
+  --ok:#2f8f5b;--bad:#b8473f;--warn:#b7862b;--blue:#3b78b8;
+  --r:12px;--r2:8px;
+  --sh:0 1px 2px rgba(20,21,24,.04);--sh2:0 8px 28px rgba(20,21,24,.10),0 1px 3px rgba(20,21,24,.06);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--gr);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gr);text-decoration-color:#c9c9cf;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--gr)}
+::selection{background:#f6d5d3}
+svg.i{flex:none;vertical-align:-3px}
+
+#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+
+/* ---------- сайдбар: светлый, тонкий ---------- */
+#side{background:#fbfbfc;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;padding:18px 12px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+.brand .logo{display:flex;flex-direction:column;line-height:1;flex:none}
+.brand .logo b{font-size:19px;font-weight:800;letter-spacing:.06em;color:var(--gr)}
+.brand .logo i{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.34em;color:var(--or);margin-top:3px}
+.brand small{font-size:11.5px;color:var(--mut);line-height:1.3;border-left:1px solid var(--line);padding-left:11px}
+.brand small span{display:block}
+#nav{flex:1}
+#nav a{display:flex;gap:10px;align-items:center;color:var(--gr2);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:13px;font-weight:450;position:relative;transition:background .15s var(--ease),color .15s var(--ease)}
+#nav a:hover{background:#f0f0f3;color:var(--gr)}
+#nav a.on{background:#ececf0;color:var(--gr);font-weight:600}
+#nav a.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--or)}
+#nav .ic{width:16px;height:16px;display:grid;place-items:center;color:#9a9fa7}
+#nav a:hover .ic,#nav a.on .ic{color:var(--gr)}
+#nav .ng{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:#a0a5ac;margin:20px 10px 6px}
+#nav .homeLink{margin-bottom:2px}
+.sidefoot{margin-top:16px;padding:12px 8px 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);line-height:1.45}
+.sidefoot p{margin:0}
+.sidefoot button{width:100%;margin-top:10px;background:#fff;border:1px solid var(--line);color:var(--gr2);border-radius:var(--r2);padding:6px;cursor:pointer;font-size:12px;transition:border-color .15s,color .15s}
+.sidefoot button:hover{border-color:#cfcfd5;color:var(--gr)}
+
+/* ---------- верхняя строка ---------- */
+#main{min-width:0}
+#top{display:flex;align-items:center;gap:16px;height:56px;padding:0 32px;background:rgba(245,245,247,.82);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:60}
+#top .tb,#burger{display:none}
+#srch{position:relative;flex:0 1 380px;display:flex;align-items:center}
+#srch .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#9a9fa7;display:grid;pointer-events:none}
+#srch input{width:100%;height:34px;border:1px solid var(--line);background:#fff;border-radius:var(--r2);padding:0 34px 0 33px;font-size:13px;outline:0;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+#srch input::placeholder{color:#a0a5ac}
+#srch input:focus{border-color:#b9b9c0;box-shadow:0 0 0 3px rgba(20,21,24,.06)}
+#srch kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 11px/1 inherit;color:#a0a5ac;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:#fafafb;pointer-events:none}
+#qres{position:absolute;top:40px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh2);padding:5px;z-index:70}
+#qres[hidden]{display:none}
+#qres a{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:6px;text-decoration:none;color:var(--gr);font-size:13px}
+#qres a .ic{color:#9a9fa7;display:grid}
+#qres a small{margin-left:auto;color:var(--mut);font-size:11.5px}
+#qres a:hover,#qres a.hi{background:var(--hov)}
+#qres .none{padding:10px;color:var(--mut);font-size:13px}
+.tdate{margin-left:auto;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- контент ---------- */
+.view{padding:32px 32px 64px;max-width:1440px}
+h1.pt{margin:0 0 6px;font-size:24px;font-weight:650;letter-spacing:-.022em;line-height:1.2}
+.sub{color:var(--gr2);margin:0 0 28px;max-width:720px;font-size:14px;line-height:1.55}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-bottom:16px;box-shadow:var(--sh)}
+.card h2{margin:0 0 14px;font-size:14px;font-weight:600;letter-spacing:-.005em}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;box-shadow:var(--sh)}
+.kpi b{display:block;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.15;color:var(--gr);font-variant-numeric:tabular-nums}
+.kpi span{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}
+.kpi.bad b{color:var(--bad)}.kpi.ok b{color:var(--ok)}
+
+/* ---------- кнопки ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--gr);color:#fff;border:1px solid var(--gr);border-radius:var(--r2);padding:7px 14px;cursor:pointer;font-weight:550;font-size:13px;line-height:1.4;text-decoration:none;transition:background .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:hover{background:#2a2c31;border-color:#2a2c31}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#fff;color:var(--gr);border-color:var(--line);font-weight:500;box-shadow:var(--sh)}
+.btn.sec:hover{background:var(--hov);border-color:#d6d6dc}
+.btn.ok{background:var(--ok);border-color:var(--ok)}.btn.bad{background:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn:focus-visible,#nav a:focus-visible,.kb button:focus-visible{outline:2px solid var(--gr);outline-offset:2px}
+
+/* ---------- формы ---------- */
+label.f{display:block;font-size:12px;font-weight:500;color:var(--gr2);margin-bottom:14px}
+label.f>input,label.f>select,label.f>textarea{display:block;width:100%;margin-top:6px;padding:8px 11px;border:1px solid #e0e0e5;border-radius:var(--r2);background:#fff;font-size:13.5px;color:var(--gr);outline:0;transition:border-color .15s,box-shadow .15s}
+label.f>input:hover,label.f>select:hover,label.f>textarea:hover{border-color:#cdcdd3}
+label.f>input:focus,label.f>select:focus,label.f>textarea:focus{border-color:var(--gr);box-shadow:0 0 0 3px rgba(20,21,24,.07)}
+
+/* ---------- таблицы ---------- */
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th{text-align:left;font-weight:500;color:var(--mut);font-size:11.5px;letter-spacing:.02em;border-bottom:1px solid var(--line);padding:8px 12px;white-space:nowrap}
+table.t td{border-bottom:1px solid var(--line2);padding:10px 12px;vertical-align:top;overflow-wrap:break-word}
+table.t td:nth-child(2){white-space:nowrap}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:var(--hov)}
+table.t td b{font-weight:600}
+
+/* ---------- статусы и метки ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;padding:2px 9px 2px 8px;border-radius:999px;color:color-mix(in srgb,var(--c) 82%,#000);background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid color-mix(in srgb,var(--c) 16%,#fff);white-space:nowrap;line-height:1.5}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 9px;border-radius:999px;background:#f1f1f4;color:var(--gr2);white-space:nowrap;line-height:1.5}
+.chip.or{background:#f1f1f4;color:var(--gr)}
+.chip.glass{background:rgba(255,255,255,.1);color:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.14)}
+.src{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);margin-top:2px}
+.muted{color:var(--mut)}.small{font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{margin-left:auto}
+.note{background:#fafaf5;border:1px solid #eeeadb;border-radius:var(--r2);padding:10px 14px;font-size:13px;color:var(--gr2);display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.note.bad{background:#fcf6f5;border-color:#f0dcda;color:#8c3a33}
+.empty{color:var(--mut);text-align:center;padding:32px}
+
+/* ---------- тосты и окна ---------- */
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{background:var(--gr);color:#fff;padding:10px 16px;border-radius:10px;box-shadow:var(--sh2);max-width:340px;font-size:13px;animation:tin .25s var(--ease);transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(8px)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.modal{position:fixed;inset:0;background:rgba(20,21,24,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px;z-index:150;overflow:auto;animation:fin .18s ease}
+.mbox{background:#fff;border-radius:14px;width:min(620px,100%);box-shadow:var(--sh2);border:1px solid var(--line);animation:min .22s var(--ease)}
+@keyframes fin{from{opacity:0}}
+@keyframes min{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.mhead{display:flex;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);font-size:15px}
+.mhead b{font-weight:600}
+.mhead .x{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--mut);width:28px;height:28px;border-radius:6px}
+.mhead .x:hover{background:var(--hov);color:var(--gr)}
+.mbody{padding:20px 22px 22px}
+
+/* ---------- телефон-рамка для ботов ---------- */
+.phone{width:360px;max-width:100%;height:640px;border:8px solid #1c1d21;border-radius:36px;background:#f1f1f4;display:flex;flex-direction:column;overflow:hidden;margin:0 auto;box-shadow:var(--sh2)}
+.phone .ph{background:#fff;padding:12px 16px;display:flex;gap:11px;align-items:center;border-bottom:1px solid var(--line)}
+.phone .ph .av{width:32px;height:32px;border-radius:50%;background:var(--gr);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+.phone .msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:9px 12px;border-radius:12px;background:#fff;font-size:13px;line-height:1.45;white-space:pre-wrap;box-shadow:0 1px 1px rgba(20,21,24,.05)}
+.msg.me{align-self:flex-end;background:var(--gr);color:#fff}
+.msg.me small{color:rgba(255,255,255,.55)}
+.msg small{display:block;color:var(--mut);font-size:10.5px;margin-top:3px;text-align:right}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:#fff;border-top:1px solid var(--line)}
+.kb button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:9px 6px;cursor:pointer;font-size:12.5px;transition:background .15s,border-color .15s,transform .12s}
+.kb button:hover{background:var(--hov);border-color:#d0d0d6}
+.kb button:active{transform:scale(.98)}
+.kb button.wide{grid-column:1/-1}
+.kb button:disabled{opacity:.5}
+
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;left:0;top:0;bottom:0;width:272px;z-index:100;transform:translateX(-100%);transition:transform .25s var(--ease)}
+  #app.navopen #side{transform:none;box-shadow:0 0 0 100vmax rgba(20,21,24,.3)}
+  #top{padding:0 14px;gap:10px}
+  #burger{display:grid;place-items:center;width:34px;height:34px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);cursor:pointer;color:var(--gr);flex:none}
+  #top .tb{display:block;font-weight:800;letter-spacing:.06em;font-size:15px}
+  #srch{flex:1}
+  #srch kbd,.tdate{display:none}
+  .view{padding:22px 16px 48px}
+  h1.pt{font-size:21px}
+  .sub{margin-bottom:20px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .g4.kpis{grid-template-columns:1fr 1fr}
+  .card{padding:16px;min-width:0;overflow-x:auto}
+  #burger{width:40px;height:40px}
+  .btn{min-height:36px}.btn.sm{min-height:30px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* polish r2 */
+:root{--mut:#5c626a}
+.card.tw{padding:8px 10px}
+table.t th{font-size:12px;color:#565c64}
+table.t td{font-variant-numeric:tabular-nums}
+.chip{font-size:12px}
+.sub{text-wrap:pretty}
+h1,h2{text-wrap:balance}
+.btn.sm{min-height:36px}
+
+/* ---------- Путь заявки ---------- */
+.flow{display:flex;align-items:stretch;gap:4px}
+.flow .fs{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1 1 0;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--gr);text-decoration:none;font-size:12.5px;line-height:1.35;transition:border-color .15s var(--ease),background .15s var(--ease)}
+.flow .fs:hover{border-color:#cfcfd5;background:var(--hov)}
+.flow .fs .fi{color:var(--gr2);display:grid}
+.flow i{color:#a0a5ac;display:grid;align-self:center;flex:none}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.mod{display:flex;flex-direction:column;gap:2px;padding:14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--gr);transition:border-color .15s var(--ease),background .15s var(--ease)}
+.mod:hover{border-color:#cfcfd5;background:var(--hov)}
+.mod .mi{color:var(--gr2);display:grid;margin-bottom:10px}
+.mod b{font-weight:550;font-size:13px}
+.mod small{color:var(--mut);font-size:12px}
+ol,ul{color:var(--gr2)}
+
+/* ---------- Диспетчерская ---------- */
+.dlay{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.col{background:#f1f1f4;border-radius:10px;padding:8px;min-height:200px}
+.col h3{margin:4px 6px 10px;font-size:11.5px;font-weight:600;color:var(--gr2);letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center}
+.col h3 span{background:#fff;border-radius:999px;padding:0 8px;font-size:11px;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums;line-height:1.7}
+.oc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:6px;cursor:pointer;box-shadow:var(--sh);font-size:13px;transition:box-shadow .15s var(--ease)}
+.oc:hover{box-shadow:0 4px 14px rgba(20,21,24,.08)}
+.oc select{width:100%;margin-top:8px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fafafb;font-size:12px;color:var(--gr);outline:0}
+.oc select:focus{border-color:var(--gr);background:#fff}
+.truck{padding:11px 0;border-bottom:1px solid var(--line2)}
+.truck:last-child{border-bottom:0}
+
+/* ---------- Сводка / калькулятор ---------- */
+.sumbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;white-space:pre-wrap;font-size:13.5px;line-height:1.65;box-shadow:var(--sh)}
+.cal-res{font-size:30px;font-weight:600;letter-spacing:-.03em;color:var(--gr);font-variant-numeric:tabular-nums}
+
+/* ---------- Сайт (макет) ---------- */
+.site{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh)}
+.site .hero{background:linear-gradient(135deg,#17181b 0%,#222428 100%);color:#fff;padding:56px 40px}
+.site .hero h2{font-size:34px;font-weight:600;letter-spacing:-.03em;margin:0 0 14px;line-height:1.12}
+.site .hero h2 b{color:#fff;font-weight:600;opacity:.62}
+.site .hero p{color:rgba(255,255,255,.7)}
+.site .hero .btn{background:#fff;color:var(--gr);border-color:#fff}
+.site .hero .btn:hover{background:#ececf0}
+.site .nav{display:flex;gap:24px;align-items:center;padding:14px 40px;border-bottom:1px solid var(--line);font-size:13px;color:var(--gr2)}
+.site .nav b{color:var(--gr)}
+.site .sec{padding:36px 40px}
+.site .sec h2{font-size:18px;font-weight:600;letter-spacing:-.015em}
+.prod{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;transition:border-color .15s var(--ease)}
+.prod:hover{border-color:#cfcfd5}
+.prod .pic{height:76px;border-radius:8px;margin-bottom:12px;filter:saturate(.7)}
+
+@media (max-width:1100px){.dlay{grid-template-columns:1fr}.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  .board{grid-template-columns:1fr}
+  .site .hero{padding:36px 20px}.site .hero h2{font-size:24px}
+  .site .nav{flex-wrap:wrap;gap:10px 16px;padding:12px 20px}
+  .site .sec{padding:24px 20px}
+  .flow{flex-wrap:wrap}
+  .flow .fs{flex:1 1 calc(50% - 14px)}
+  .flow i{display:none}
+}
+.truck>.row{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:4px 10px}
+.truck>.row .sp{justify-self:end;margin:0}
+.oc select{appearance:none;-webkit-appearance:none;padding:8px 30px 8px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236c727a' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center;border-radius:8px;cursor:pointer}
+.truck>.row{grid-template-columns:auto minmax(0,1fr) auto}
+</style></head>
+<body><div id="app">
+<aside id="side"><div class="brand"><div class="logo"><b>ЕГМ</b><i>НЕРУД</i></div><small>Единая система<span>пробная версия</span></small></div>
+<nav id="nav"></nav>
+<div class="sidefoot"><p>Демо-данные условные, хранятся в этом браузере.</p><button id="resetBtn">Сбросить демо</button></div></aside>
+<div id="main"><header id="top"><button id="burger" aria-label="Меню"></button><b class="tb">ЕГМ</b><div id="srch"><span class="si"></span><input id="q" type="search" placeholder="Поиск по разделам" autocomplete="off"><kbd>/</kbd><div id="qres" hidden></div></div><span id="tdate" class="tdate"></span></header>
+<div id="view" class="view"></div></div></div>
+<script>/* ==== core.js ==== */
+/* ЕГМ · Единая система — ядро: общая база, справочники, расчёт цены, роутер, UI-хелперы.
+   Все модули работают с ОДНОЙ базой (localStorage 'egm_sys_v1'), поэтому заявка,
+   введённая один раз, сразу видна диспетчеру, водителю, клиенту и в сводке директора. */
+(function () {
+  const KEY = 'egm_sys_v1';
+  const TODAY = '2026-11-11';            // фиксированный «сегодня» демо (среда)
+  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+
+  // ---------- справочники ----------
+  const MATERIALS = [
+    { id: 'sand_k', name: 'Песок карьерный', unit: 'т', density: 1.6, price: 650 },
+    { id: 'sand_m', name: 'Песок мытый', unit: 'т', density: 1.55, price: 900 },
+    { id: 'gr_20_40', name: 'Щебень гранитный 20‑40', unit: 'т', density: 1.4, price: 2350 },
+    { id: 'gr_5_20', name: 'Щебень гранитный 5‑20', unit: 'т', density: 1.4, price: 2500 },
+    { id: 'lime_20_40', name: 'Щебень известняковый 20‑40', unit: 'т', density: 1.3, price: 1450 },
+    { id: 'pgs', name: 'ПГС', unit: 'т', density: 1.65, price: 800 },
+    { id: 'soil', name: 'Грунт (плодородный)', unit: 'т', density: 1.2, price: 700 },
+    { id: 'recycle', name: 'Вторичный щебень', unit: 'т', density: 1.35, price: 950 },
+    { id: 'removal', name: 'Вывоз грунта / мусора', unit: 'рейс', density: 0, price: 6500 },
+    { id: 'snow', name: 'Вывоз снега', unit: 'рейс', density: 0, price: 7500 },
+  ];
+  // зоны доставки: цена за рейс одного самосвала
+  const ZONES = [
+    { id: 'z1', name: 'Москва в пределах МКАД', trip: 7500 },
+    { id: 'z2', name: 'до 30 км от МКАД', trip: 8500 },
+    { id: 'z3', name: '30‑60 км от МКАД', trip: 10500 },
+    { id: 'z4', name: '60‑100 км от МКАД', trip: 13500 },
+  ];
+  const TRUCK_T = 25; // грузоподъёмность самосвала по умолчанию, т
+
+  const STATUSES = {
+    new:       { name: 'Новая', color: '#7b8490' },
+    confirmed: { name: 'Подтверждена', color: '#4a6fa5' },
+    assigned:  { name: 'Машина назначена', color: '#7a68b5' },
+    loading:   { name: 'Загрузка', color: '#b7862b' },
+    transit:   { name: 'В пути', color: '#3b78b8' },
+    arrived:   { name: 'На объекте', color: '#2f93a0' },
+    done:      { name: 'Выполнена', color: '#2f8f5b' },
+    cancelled: { name: 'Отменена', color: '#b8473f' },
+  };
+  const FLOW = ['new', 'confirmed', 'assigned', 'loading', 'transit', 'arrived', 'done'];
+
+  // ---------- расчёт цены (один на всю систему: калькулятор, сайт, заявка, бот) ----------
+  function calcPrice({ materialId, volume, unit, zoneId, urgent, night }) {
+    const m = MATERIALS.find(x => x.id === materialId) || MATERIALS[0];
+    const z = ZONES.find(x => x.id === zoneId) || ZONES[0];
+    volume = Number(volume) || 0;
+    let tons = 0, trips = 0, materialSum = 0;
+    if (m.unit === 'рейс') { trips = Math.max(1, Math.ceil(volume)); materialSum = trips * m.price; }
+    else {
+      tons = unit === 'м3' ? +(volume * m.density).toFixed(1) : volume;
+      trips = Math.max(1, Math.ceil(tons / TRUCK_T));
+      materialSum = Math.round(tons * m.price);
+    }
+    let delivery = m.unit === 'рейс' ? 0 : trips * z.trip;
+    if (m.unit === 'рейс' && z.id !== 'z1') delivery = trips * (z.trip - ZONES[0].trip);
+    let k = 1; if (urgent) k += 0.1; if (night) k += 0.15;
+    const total = Math.round((materialSum + delivery) * k / 10) * 10;
+    return { material: m, zone: z, tons, trips, materialSum, delivery, coef: k, total };
+  }
+
+  // ---------- начальные данные ----------
+  function seed() {
+    const clients = [
+      { id: 'c1', name: 'ООО «СтройМонолит»', inn: '7714012345', contact: 'Олег Петров', phone: '+7 916 210-44-18', type: 'Застройщик', manager: 'Анна', terms: 'отсрочка 14 дней', discount: 3, debt: 0 },
+      { id: 'c2', name: 'ООО «ДорТехСервис»', inn: '5003098765', contact: 'Игорь Савельев', phone: '+7 903 551-20-07', type: 'Дорожники', manager: 'Анна', terms: 'отсрочка 30 дней', discount: 5, debt: 412000 },
+      { id: 'c3', name: 'УК «Комфорт-Сити»', inn: '7726543210', contact: 'Марина Кузнецова', phone: '+7 925 780-12-90', type: 'Управляющая компания', manager: 'Дмитрий', terms: 'предоплата', discount: 0, debt: 0 },
+      { id: 'c4', name: 'ИП Гаврилов А. С.', inn: '503212345678', contact: 'Алексей Гаврилов', phone: '+7 977 301-55-62', type: 'Частный подрядчик', manager: 'Дмитрий', terms: 'предоплата', discount: 0, debt: 0 },
+      { id: 'c5', name: 'ООО «ИнжСетьПроект»', inn: '7735111222', contact: 'Сергей Рябов', phone: '+7 915 444-08-31', type: 'Сети ВК', manager: 'Анна', terms: 'отсрочка 14 дней', discount: 2, debt: 96000 },
+      { id: 'c6', name: 'ТЦ «Северный»', inn: '7715333444', contact: 'Елена Орлова', phone: '+7 926 118-73-45', type: 'ТЦ / склад', manager: 'Дмитрий', terms: 'отсрочка 7 дней', discount: 0, debt: 0 },
+    ];
+    const drivers = [
+      { id: 'd1', name: 'Николай Смирнов', phone: '+7 916 700-11-01', messenger: 'Telegram' },
+      { id: 'd2', name: 'Рустам Алиев', phone: '+7 916 700-11-02', messenger: 'MAX' },
+      { id: 'd3', name: 'Виктор Ершов', phone: '+7 916 700-11-03', messenger: 'Telegram' },
+      { id: 'd4', name: 'Андрей Белов', phone: '+7 916 700-11-04', messenger: 'Telegram' },
+      { id: 'd5', name: 'Павел Голубев', phone: '+7 916 700-11-05', messenger: 'MAX' },
+    ];
+    const trucks = [
+      { id: 't1', plate: 'М056ТР 750', model: 'КАМАЗ 6520', cap: 25, driverId: 'd1', state: 'free', pos: 'База (Люберцы)' },
+      { id: 't2', plate: 'А482МР 750', model: 'Shacman X3000', cap: 25, driverId: 'd2', state: 'free', pos: 'База (Люберцы)' },
+      { id: 't3', plate: 'Е317КС 790', model: 'КАМАЗ 65115', cap: 15, driverId: 'd3', state: 'free', pos: 'Карьер Егорьевск' },
+      { id: 't4', plate: 'О903ВН 750', model: 'Howo T5G', cap: 25, driverId: 'd4', state: 'free', pos: 'База (Люберцы)' },
+      { id: 't5', plate: 'Т221АУ 77', model: 'Volvo FMX', cap: 30, driverId: 'd5', state: 'repair', pos: 'Сервис' },
+    ];
+    const mk = (n, c, mat, vol, unit, zone, addr, date, slot, status, extra = {}) => {
+      const p = calcPrice({ materialId: mat, volume: vol, unit, zoneId: zone });
+      const cl = clients.find(x => x.id === c);
+      return Object.assign({
+        id: 'o' + n, no: 'З-' + n, clientId: c, contact: cl.contact, phone: cl.phone,
+        materialId: mat, volume: vol, unit, zoneId: zone, address: addr, date, slot,
+        tons: p.tons, trips: p.trips, total: Math.round(p.total * (1 - cl.discount / 100) / 10) * 10,
+        status, truckId: null, driverId: null, saby: 'none', source: 'phone', paid: false,
+        comment: '', photos: [], created: date + 'T08:' + String(10 + n % 40).padStart(2, '0'),
+        history: [{ t: date + ' 08:' + String(10 + n % 40).padStart(2, '0'), who: cl.manager, text: 'Заявка создана по звонку' }],
+      }, extra);
+    };
+    const Y = '2026-11-10';
+    const orders = [
+      mk(1041, 'c1', 'gr_20_40', 50, 'т', 'z2', 'Котельники, ЖК «Новые Котельники», корп. 4', Y, '09:00–12:00', 'done', { truckId: 't1', driverId: 'd1', saby: 'synced', paid: true }),
+      mk(1042, 'c2', 'sand_k', 75, 'т', 'z3', 'Раменское, Донинское ш., участок дороги км 4', Y, '10:00–14:00', 'done', { truckId: 't2', driverId: 'd2', saby: 'synced' }),
+      mk(1043, 'c4', 'pgs', 20, 'м3', 'z2', 'Видное, СНТ «Берёзка», уч. 112', Y, '13:00–16:00', 'done', { truckId: 't3', driverId: 'd3', saby: 'synced', paid: true }),
+      mk(1044, 'c3', 'removal', 3, 'рейс', 'z1', 'Москва, ул. Профсоюзная, 94', Y, '07:00–10:00', 'cancelled', { comment: 'Клиент перенёс, площадка закрыта' }),
+      mk(1045, 'c1', 'sand_m', 25, 'т', 'z2', 'Котельники, ЖК «Новые Котельники», корп. 4', TODAY, '08:00–11:00', 'transit', { truckId: 't1', driverId: 'd1', saby: 'synced' }),
+      mk(1046, 'c5', 'gr_5_20', 30, 'т', 'z1', 'Москва, Варшавское ш., 170, траншея ВК', TODAY, '09:00–12:00', 'assigned', { truckId: 't4', driverId: 'd4', saby: 'exported' }),
+      mk(1047, 'c6', 'snow', 4, 'рейс', 'z1', 'Москва, Дмитровское ш., 89, парковка ТЦ', TODAY, '22:00–02:00', 'confirmed'),
+      mk(1048, 'c2', 'lime_20_40', 100, 'т', 'z3', 'Раменское, Донинское ш., участок дороги км 5', TODAY, '10:00–16:00', 'confirmed'),
+      mk(1049, 'c4', 'soil', 15, 'м3', 'z2', 'Видное, СНТ «Берёзка», уч. 112', TODAY, '14:00–17:00', 'new', { source: 'site' }),
+    ];
+    const calls = [];
+    return {
+      v: 1, today: TODAY, clients, drivers, trucks, orders, calls,
+      leads: [],            // база обзвона (наполняет модуль CRM)
+      notifications: [],    // сообщения клиентам/водителям/директору {t, to:'client'|'driver'|'director'|'office', clientId?, driverId?, orderId?, channel, text}
+      log: [],              // общий журнал действий
+      seq: 1050,
+    };
+  }
+
+  // ---------- хранилище ----------
+  let db;
+  const subs = [];
+  function load() {
+    try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
+    if (!db || db.v !== 1) { db = seed(); persist(); }
+    return db;
+  }
+  function persist() { localStorage.setItem(KEY, JSON.stringify(db)); }
+  function emit() { subs.forEach(f => { try { f(db); } catch (e) { console.error(e); } }); }
+  window.addEventListener('storage', e => { if (e.key === KEY) { load(); emit(); } });
+
+  function now() { const d = new Date(); return db.today + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function update(fn, logText, who) {
+    fn(db);
+    if (logText) db.log.unshift({ t: now(), who: who || 'Система', text: logText });
+    db.log = db.log.slice(0, 300);
+    persist(); emit();
+  }
+  function notify(n) { db.notifications.unshift(Object.assign({ t: now(), id: 'n' + Date.now() + Math.random().toString(36).slice(2, 5) }, n)); }
+
+  const CLIENT_MSG = {
+    confirmed: o => `Заявка ${o.no} принята: ${mat(o).name}, ${vol(o)}, ${fmtDate(o.date)} ${o.slot}. Сумма ${money(o.total)}.`,
+    assigned: o => `По заявке ${o.no} назначена машина ${truck(o)?.plate || ''}, водитель ${driver(o)?.name || ''}.`,
+    transit: o => `Машина по заявке ${o.no} выехала к вам. Ориентировочное прибытие — в течение 1–1,5 ч.`,
+    arrived: o => `Машина по заявке ${o.no} на объекте, начинает выгрузку.`,
+    done: o => `Заявка ${o.no} выполнена: выгружено ${vol(o)}. Документы будут в личном кабинете.`,
+    cancelled: o => `Заявка ${o.no} отменена. Если это ошибка — позвоните нам.`,
+  };
+  // единая смена статуса: пишет историю, двигает машину, шлёт уведомления
+  function setStatus(orderId, status, who = 'Диспетчер', note) {
+    update(d => {
+      const o = d.orders.find(x => x.id === orderId); if (!o) return;
+      o.status = status;
+      o.history.push({ t: now(), who, text: (STATUSES[status]?.name || status) + (note ? ' — ' + note : '') });
+      const t = d.trucks.find(x => x.id === o.truckId);
+      if (t) t.state = ['done', 'cancelled'].includes(status) ? 'free' : 'busy';
+      if (CLIENT_MSG[status]) notify({ to: 'client', clientId: o.clientId, orderId: o.id, channel: 'Telegram', text: CLIENT_MSG[status](o) });
+      if (status === 'done' || status === 'cancelled') notify({ to: 'director', orderId: o.id, text: `${o.no}: ${STATUSES[status].name.toLowerCase()}` });
+    }, `${o_no(orderId)}: ${STATUSES[status]?.name}`, who);
+  }
+  function o_no(id) { return db.orders.find(x => x.id === id)?.no || id; }
+  function assign(orderId, truckId, who = 'Диспетчер') {
+    update(d => {
+      const o = d.orders.find(x => x.id === orderId); const t = d.trucks.find(x => x.id === truckId);
+      if (!o || !t) return;
+      o.truckId = t.id; o.driverId = t.driverId; o.status = 'assigned'; t.state = 'busy';
+      o.history.push({ t: now(), who, text: `Назначена машина ${t.plate}` });
+      notify({ to: 'driver', driverId: t.driverId, orderId: o.id, channel: driverById(t.driverId)?.messenger, text: `Новое задание ${o.no}: ${mat(o).name}, ${vol(o)} → ${o.address}, ${o.slot}` });
+      notify({ to: 'client', clientId: o.clientId, orderId: o.id, channel: 'Telegram', text: CLIENT_MSG.assigned(o) });
+    }, `${o_no(orderId)}: назначена машина`, who);
+  }
+  function addOrder(data, who = 'Менеджер') {
+    let created;
+    update(d => {
+      const p = calcPrice(data);
+      const cl = d.clients.find(x => x.id === data.clientId);
+      const disc = cl ? cl.discount : 0;
+      created = Object.assign({
+        id: 'o' + d.seq, no: 'З-' + d.seq, status: 'new', truckId: null, driverId: null, saby: 'none', source: 'phone',
+        paid: false, comment: '', photos: [], date: d.today, slot: '09:00–12:00', created: now(),
+        history: [], unit: 'т', zoneId: 'z1',
+      }, data, { tons: p.tons, trips: p.trips, total: data.total || Math.round(p.total * (1 - disc / 100) / 10) * 10 });
+      created.history.push({ t: now(), who, text: 'Заявка создана (' + ({ phone: 'звонок', site: 'сайт', bot: 'бот', cabinet: 'личный кабинет', crm: 'CRM' }[created.source] || created.source) + ')' });
+      d.seq++; d.orders.push(created);
+      notify({ to: 'office', orderId: created.id, text: `Новая заявка ${created.no} (${created.source})` });
+    }, 'Новая заявка', who);
+    return created;
+  }
+  function upsertClient(c) {
+    let res;
+    update(d => {
+      res = d.clients.find(x => x.phone.replace(/\D/g, '') === (c.phone || '').replace(/\D/g, ''));
+      if (!res) { res = Object.assign({ id: 'c' + Date.now(), type: 'Новый', manager: 'Анна', terms: 'предоплата', discount: 0, debt: 0, inn: '' }, c); d.clients.push(res); }
+    });
+    return res;
+  }
+
+  // ---------- хелперы ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => (Math.round(n) || 0).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ₽';
+  const fmtDate = s => { const d = new Date(s + 'T12:00'); return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + WD[d.getDay()]; };
+  const mat = o => MATERIALS.find(x => x.id === o.materialId) || MATERIALS[0];
+  const vol = o => o.unit === 'рейс' ? `${o.volume} рейс.` : `${o.volume} ${o.unit === 'м3' ? 'м³' : 'т'}` + (o.unit === 'м3' ? ` (${o.tons} т)` : '');
+  const client = o => db.clients.find(x => x.id === o.clientId);
+  const truck = o => db.trucks.find(x => x.id === o.truckId);
+  const driver = o => db.drivers.find(x => x.id === o.driverId);
+  const driverById = id => db.drivers.find(x => x.id === id);
+  const zone = o => ZONES.find(x => x.id === o.zoneId) || ZONES[0];
+  const ICONS = {"home": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "orders": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4M12 16h4M8 11h.01M8 16h.01\"/>", "saby": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "dispatch": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>", "driver": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><path d=\"M12 18h.01\"/>", "notify": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "summary": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>", "crm": "<path d=\"M16 2v2M8 2v2\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><circle cx=\"12\" cy=\"11\" r=\"3\"/><path d=\"M7 19a5 5 0 0 1 10 0\"/>", "calc": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01\"/>", "cabinet": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "site": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20\"/><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z\"/>", "message": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>", "paperclip": "<path d=\"m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4M12 17h.01\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4M10 13H8M16 17H8\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "arrow": "<path d=\"M5 12h14M12 5l7 7-7 7\"/>"};
+  const ico = (n, s) => `<svg class="i" viewBox="0 0 24 24" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+  function badge(status) { const s = STATUSES[status] || { name: status, color: '#999' }; return `<span class="badge" style="--c:${s.color}">${esc(s.name)}</span>`; }
+  function toast(text) {
+    let w = $('#toasts'); if (!w) { w = document.createElement('div'); w.id = 'toasts'; document.body.appendChild(w); }
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; w.appendChild(t);
+    setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3100);
+  }
+  function modal(title, html, onMount) {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="mbox"><div class="mhead"><b>${esc(title)}</b><button class="x" aria-label="Закрыть">×</button></div><div class="mbody">${html}</div></div>`;
+    document.body.appendChild(m);
+    const close = () => { m.remove(); document.removeEventListener('keydown', k); };
+    const k = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', k);
+    m.addEventListener('click', e => { if (e.target === m || e.target.classList.contains('x')) close(); });
+    if (onMount) onMount(m.querySelector('.mbody'), close);
+    return close;
+  }
+
+  // ---------- модули и роутер ----------
+  const mods = [];
+  let current = null;
+  function mod(def) { mods.push(def); }   // {id, title, group, icon, order, render(el, api)} ; render может вернуть cleanup()
+  let cleanup = null;
+  function route() {
+    const id = (location.hash.slice(2) || 'home');
+    const m = mods.find(x => x.id === id) || mods.find(x => x.id === 'home') || mods[0];
+    if (!m) return;
+    if (cleanup) { try { cleanup(); } catch (e) { } cleanup = null; }
+    current = m;
+    $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === m.id));
+    const el = $('#view'); el.innerHTML = ''; el.className = 'view v-' + m.id;
+    document.title = 'ЕГМ · ' + m.title;
+    const r = m.render(el, api); if (typeof r === 'function') cleanup = r;
+    window.scrollTo(0, 0);
+    $('#app').classList.remove('navopen');
+  }
+  function rerenderOnChange(fn) { subs.push(fn); return () => { const i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; }
+  function go(id) { location.hash = '#/' + id; }
+
+  function reset() { localStorage.removeItem(KEY); load(); emit(); route(); toast('Демо-данные сброшены'); }
+
+  const api = {
+    get db() { return db; }, TODAY, MATERIALS, ZONES, STATUSES, FLOW, TRUCK_T,
+    calcPrice, update, notify, setStatus, assign, addOrder, upsertClient, on: rerenderOnChange, go, reset, now,
+    $, $$, esc, money, fmtDate, mat, vol, client, truck, driver, driverById, zone, badge, toast, modal, mods, ico,
+  };
+  window.EGM = api; window.EGM.mod = mod;
+
+  function boot() {
+    load();
+    const groups = {};
+    mods.sort((a, b) => (a.order || 99) - (b.order || 99)).forEach(m => { if (m.id === 'home') return; (groups[m.group] = groups[m.group] || []).push(m); });
+    $('#nav').innerHTML = `<a href="#/home" data-id="home" class="homeLink"><span class="ic">${ico('home')}</span>Обзор системы</a>` + Object.entries(groups).map(([g, list]) =>
+      `<div class="ng">${esc(g)}</div>` + list.map(m => `<a href="#/${m.id}" data-id="${m.id}"><span class="ic">${ico(m.icon)}</span>${esc(m.title)}</a>`).join('')).join('');
+    $('#resetBtn').onclick = () => { if (confirm('Сбросить демо-данные к исходным?')) reset(); };
+    $('#burger').onclick = () => $('#app').classList.toggle('navopen');
+    $('#burger').innerHTML = ico('menu', 18); $('#srch .si').innerHTML = ico('search', 15);
+    $('#tdate').textContent = 'Демо · ' + fmtDate(db.today);
+    const q = $('#q'), qr = $('#qres'), allm = [{ id: 'home', title: 'Обзор системы', group: 'Система', icon: 'home' }].concat(mods.filter(m => m.id !== 'home'));
+    const qlist = () => { const v = q.value.trim().toLowerCase(); return allm.filter(m => !v || (m.title + ' ' + m.group).toLowerCase().includes(v)); };
+    const qshow = () => { const l = qlist(); qr.innerHTML = l.length ? l.map((m, i) => `<a href="#/${m.id}" class="${i ? '' : 'hi'}"><span class="ic">${ico(m.icon)}</span>${esc(m.title)}<small>${esc(m.group)}</small></a>`).join('') : '<div class="none">Ничего не найдено</div>'; qr.hidden = false; };
+    q.addEventListener('focus', qshow); q.addEventListener('input', qshow);
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') { const m = qlist()[0]; if (m) { go(m.id); q.value = ''; qr.hidden = true; q.blur(); } } else if (e.key === 'Escape') { qr.hidden = true; q.blur(); } });
+    qr.addEventListener('click', e => { if (e.target.closest('a')) { q.value = ''; qr.hidden = true; } });
+    document.addEventListener('click', e => { if (!e.target.closest('#srch')) qr.hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
+    window.addEventListener('hashchange', route);
+    // перехват ссылок на модули внутри страниц: data-go="orders"
+    document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); go(a.dataset.go); } });
+    route();
+  }
+  document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0));
+})();
+
+/* ==== m_01_orders.js ==== */
+/* Модуль 1: Единая база заявок (вместо Excel). Эталон стиля для остальных модулей. */
+EGM.mod({
+  id: 'orders', title: 'Заявки', group: 'Офис', icon: 'orders', order: 10,
+  render(el, A) {
+    let filter = 'today', q = '';
+    const draw = () => {
+      const db = A.db;
+      let list = db.orders.slice().sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+      if (filter === 'today') list = list.filter(o => o.date === db.today);
+      if (filter === 'active') list = list.filter(o => !['done', 'cancelled'].includes(o.status));
+      if (q) { const s = q.toLowerCase(); list = list.filter(o => (o.no + A.client(o)?.name + o.address + o.phone + A.mat(o).name).toLowerCase().includes(s)); }
+      el.innerHTML = `
+        <div class="row"><div><h1 class="pt">Заявки</h1><p class="sub">Заявка вводится один раз — дальше сама уходит в Saby TMS, водителю, клиенту и в сводку директора.</p></div>
+          <button class="btn sp" id="newO">＋ Новая заявка</button></div>
+        <div class="card"><div class="row">
+          ${[['today', 'Сегодня'], ['active', 'В работе'], ['all', 'Все']].map(([k, n]) => `<button class="btn sm ${filter === k ? '' : 'sec'}" data-f="${k}">${n}</button>`).join('')}
+          <input id="q" placeholder="Поиск: номер, клиент, адрес, телефон" value="${A.esc(q)}" style="flex:1;min-width:200px;padding:7px 10px;border:1px solid #cfd4da;border-radius:8px">
+        </div></div>
+        <div class="card tw"><table class="t"><thead><tr><th>№</th><th>Дата</th><th>Клиент</th><th>Материал</th><th>Адрес</th><th style="text-align:right">Сумма</th><th>Статус</th><th>Saby</th></tr></thead><tbody>
+        ${list.map(o => `<tr class="click" data-id="${o.id}"><td><b>${o.no}</b><div class="small muted">${(s => s ? `<span class="src">${A.ico(s[0], 13)}${s[1]}</span>` : '')({ phone: ['phone', 'Звонок'], site: ['site', 'Сайт'], bot: ['message', 'Бот'], cabinet: ['cabinet', 'Кабинет'], crm: ['crm', 'CRM'] }[o.source])}</div></td>
+          <td>${A.fmtDate(o.date)}<div class="small muted">${o.slot}</div></td><td>${A.esc(A.client(o)?.name)}</td>
+          <td>${A.esc(A.mat(o).name)}<div class="small muted">${A.vol(o)} · ${o.trips} маш.</div></td><td class="small">${A.esc(o.address)}</td>
+          <td style="white-space:nowrap;text-align:right">${A.money(o.total)}</td><td>${A.badge(o.status)}</td>
+          <td>${({ none: '<span class="chip">не передана</span>', exported: '<span class="chip or">в файле</span>', synced: '<span class="badge" style="--c:var(--ok)">в Saby</span>' })[o.saby]}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Заявок нет</td></tr>'}
+        </tbody></table></div>`;
+      A.$$('[data-f]', el).forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
+      const qi = A.$('#q', el); qi.oninput = () => { q = qi.value; const p = qi.selectionStart; draw(); const n = A.$('#q', el); n.focus(); n.setSelectionRange(p, p); };
+      A.$('#newO', el).onclick = () => openForm(A);
+      A.$$('tr[data-id]', el).forEach(tr => tr.onclick = () => openCard(A, tr.dataset.id));
+    };
+    draw();
+    return A.on(draw);
+  }
+});
+
+function openForm(A, preset = {}) {
+  const db = A.db;
+  A.modal('Новая заявка', `
+    <label class="f">Телефон клиента<input id="ph" placeholder="+7 ..." value="${A.esc(preset.phone || '')}"></label>
+    <div id="found" class="small" style="margin:-4px 0 10px"></div>
+    <div class="grid g2">
+      <label class="f">Организация / имя<input id="cn" value="${A.esc(preset.name || '')}"></label>
+      <label class="f">Контакт на объекте<input id="ct"></label>
+      <label class="f">Материал<select id="m">${A.MATERIALS.map(m => `<option value="${m.id}">${m.name}</option>`).join('')}</select></label>
+      <div class="row" style="gap:6px"><label class="f" style="flex:1">Объём<input id="v" type="number" min="1" value="25"></label>
+        <label class="f" style="width:90px">Ед.<select id="u"><option value="т">т</option><option value="м3">м³</option><option value="рейс">рейс</option></select></label></div>
+      <label class="f">Зона доставки<select id="z">${A.ZONES.map(z => `<option value="${z.id}">${z.name}</option>`).join('')}</select></label>
+      <label class="f">Дата<input id="d" type="date" value="${db.today}"></label>
+      <label class="f">Интервал<select id="s">${['07:00–10:00', '08:00–11:00', '09:00–12:00', '12:00–15:00', '14:00–17:00', '22:00–02:00'].map(s => `<option>${s}</option>`).join('')}</select></label>
+      <label class="f">Источник<select id="src"><option value="phone">Звонок</option><option value="crm">Обзвон (CRM)</option><option value="site">Сайт</option></select></label>
+    </div>
+    <label class="f">Адрес выгрузки<input id="a" placeholder="Город, улица, ориентир, подъезд"></label>
+    <label class="f">Комментарий<textarea id="cm" rows="2" placeholder="Условия подъезда, ограничение по тоннажу..."></textarea></label>
+    <div class="note" id="calc"></div>
+    <div class="row" style="margin-top:12px"><span class="muted small" id="err"></span><button class="btn sp" id="save">Сохранить и подтвердить</button></div>`, (b, close) => {
+    let cl = null;
+    const $ = s => b.querySelector(s);
+    const recalc = () => {
+      const unit = $('#u').value, m = A.MATERIALS.find(x => x.id === $('#m').value);
+      if (m.unit === 'рейс' && unit !== 'рейс') $('#u').value = 'рейс';
+      if (m.unit !== 'рейс' && unit === 'рейс') $('#u').value = 'т';
+      const p = A.calcPrice({ materialId: $('#m').value, volume: $('#v').value, unit: $('#u').value, zoneId: $('#z').value });
+      const disc = cl?.discount || 0; const tot = Math.round(p.total * (1 - disc / 100) / 10) * 10;
+      $('#calc').innerHTML = `${p.tons ? `<b>${p.tons} т</b> · ` : ''}${p.trips} маш. · материал ${A.money(p.materialSum)} + доставка ${A.money(p.delivery)}${disc ? ` · скидка клиента ${disc}%` : ''}<br><b style="font-size:16px">Итого: ${A.money(tot)}</b>`;
+      return tot;
+    };
+    const look = () => {
+      const d = $('#ph').value.replace(/\D/g, '');
+      cl = d.length >= 10 ? A.db.clients.find(c => c.phone.replace(/\D/g, '').endsWith(d.slice(-10))) : null;
+      if (cl) {
+        $('#cn').value = cl.name; $('#ct').value = cl.contact;
+        const last = A.db.orders.filter(o => o.clientId === cl.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+        $('#found').innerHTML = `${A.ico('check', 14)} Клиент найден: <b>${A.esc(cl.name)}</b> · ${A.esc(cl.terms)}${cl.debt ? ` · <span style="color:var(--bad)">долг ${A.money(cl.debt)}</span>` : ''}` +
+          (last ? ` · <a href="#" id="rep">повторить прошлый заказ (${A.esc(A.mat(last).name)}, ${A.vol(last)})</a>` : '');
+        const r = b.querySelector('#rep'); if (r) r.onclick = e => { e.preventDefault(); $('#m').value = last.materialId; $('#v').value = last.volume; $('#u').value = last.unit; $('#z').value = last.zoneId; $('#a').value = last.address; recalc(); };
+      } else $('#found').textContent = d.length >= 10 ? 'Новый клиент — будет добавлен в базу' : '';
+      recalc();
+    };
+    ['#m', '#v', '#u', '#z'].forEach(s => $(s).oninput = recalc);
+    $('#ph').oninput = look;
+    ['materialId:#m', 'volume:#v', 'unit:#u', 'zoneId:#z', 'address:#a'].forEach(p => { const [k, s] = p.split(':'); if (preset[k] != null) $(s).value = preset[k]; });
+    look();
+    $('#save').onclick = () => {
+      const need = [['#ph', 'телефон'], ['#cn', 'клиента'], ['#a', 'адрес'], ['#v', 'объём']].filter(([s]) => !$(s).value.trim());
+      if (need.length) { $('#err').textContent = 'Заполните: ' + need.map(x => x[1]).join(', '); return; }
+      const c = cl || A.upsertClient({ name: $('#cn').value.trim(), phone: $('#ph').value.trim(), contact: $('#ct').value.trim() || $('#cn').value.trim() });
+      const o = A.addOrder({ clientId: c.id, phone: $('#ph').value.trim(), contact: $('#ct').value.trim() || c.contact, materialId: $('#m').value, volume: +$('#v').value, unit: $('#u').value,
+        zoneId: $('#z').value, date: $('#d').value, slot: $('#s').value, address: $('#a').value.trim(), comment: $('#cm').value.trim(), source: $('#src').value, total: recalc() }, c.manager || 'Менеджер');
+      A.setStatus(o.id, 'confirmed', c.manager || 'Менеджер');
+      close(); A.toast(`Заявка ${o.no} сохранена · клиенту ушло подтверждение`);
+    };
+  });
+}
+
+function openCard(A, id) {
+  const o = A.db.orders.find(x => x.id === id); if (!o) return;
+  const c = A.client(o), t = A.truck(o), d = A.driver(o);
+  const nextI = A.FLOW.indexOf(o.status) + 1, next = A.FLOW[nextI];
+  A.modal(`Заявка ${o.no}`, `
+    <div class="row">${A.badge(o.status)}<span class="chip">${A.fmtDate(o.date)} · ${o.slot}</span><b class="sp" style="font-size:18px">${A.money(o.total)}</b></div>
+    <table class="t" style="margin:12px 0"><tbody>
+      <tr><td class="muted">Клиент</td><td><b>${A.esc(c?.name)}</b> · ${A.esc(o.contact)} · ${A.esc(o.phone)}<div class="small muted">${A.esc(c?.terms)}${c?.debt ? ` · <span style="color:var(--bad)">долг ${A.money(c.debt)}</span>` : ''}</div></td></tr>
+      <tr><td class="muted">Материал</td><td>${A.esc(A.mat(o).name)}, ${A.vol(o)} · ${o.trips} маш.</td></tr>
+      <tr><td class="muted">Адрес</td><td>${A.esc(o.address)}<div class="small muted">${A.esc(A.zone(o).name)}</div></td></tr>
+      <tr><td class="muted">Машина</td><td>${t ? `${t.plate} · ${A.esc(t.model)} · ${A.esc(d?.name)}` : '<span class="muted">не назначена</span>'}</td></tr>
+      <tr><td class="muted">Saby TMS</td><td>${({ none: 'не передана', exported: 'в файле выгрузки', synced: 'передана' })[o.saby]}</td></tr>
+      ${o.comment ? `<tr><td class="muted">Комментарий</td><td>${A.esc(o.comment)}</td></tr>` : ''}
+      ${o.photos?.length ? `<tr><td class="muted">Документы</td><td>${o.photos.map(p => `<span class="chip">${A.ico('paperclip', 12)} ${A.esc(p)}</span>`).join(' ')}</td></tr>` : ''}
+    </tbody></table>
+    <div class="row">
+      ${o.status === 'new' ? `<button class="btn" data-st="confirmed">Подтвердить</button>` : ''}
+      ${['confirmed', 'assigned'].includes(o.status) ? `<button class="btn sec" data-go2="dispatch">Назначить машину →</button>` : ''}
+      ${next && !['new', 'confirmed'].includes(o.status) && o.status !== 'done' ? `<button class="btn" data-st="${next}">→ ${A.STATUSES[next].name}</button>` : ''}
+      ${!['done', 'cancelled'].includes(o.status) ? `<button class="btn sec" data-st="cancelled">Отменить</button>` : ''}
+    </div>
+    <h3 style="font-size:14px;margin:16px 0 6px">История</h3>
+    <div class="small">${o.history.slice().reverse().map(h => `<div style="padding:3px 0;border-bottom:1px dashed #eee"><span class="muted">${h.t} · ${A.esc(h.who)}</span> — ${A.esc(h.text)}</div>`).join('')}</div>`, (b, close) => {
+    b.querySelectorAll('[data-st]').forEach(x => x.onclick = () => { A.setStatus(o.id, x.dataset.st, 'Менеджер'); close(); A.toast(`${o.no}: ${A.STATUSES[x.dataset.st].name}`); });
+    const g = b.querySelector('[data-go2]'); if (g) g.onclick = () => { close(); A.go(g.dataset.go2); };
+  });
+}
+window.EGM_openOrderForm = openForm; window.EGM_openOrderCard = openCard;
+
+/* ==== m_02_saby_dispatch.js ==== */
+/* Обзор системы + Модуль 2: Saby TMS + Модуль 4: Диспетчерская */
+EGM.mod({
+  id: 'home', title: 'Обзор системы', order: 0,
+  render(el, A) {
+    const draw = () => {
+      const db = A.db, td = db.orders.filter(o => o.date === db.today);
+      const act = td.filter(o => !['done', 'cancelled'].includes(o.status));
+      el.innerHTML = `<h1 class="pt">Единая система ЕГМ</h1>
+      <p class="sub">Пробная версия. Одна база на всё: заявку вводят один раз, а дальше её видят Saby TMS, водитель, клиент и директор. Цифры в демо условные.</p>
+      <div class="grid g4 kpis">
+        <div class="kpi"><b>${td.length}</b><span>заявок на сегодня</span></div>
+        <div class="kpi"><b>${act.length}</b><span>в работе</span></div>
+        <div class="kpi"><b>${db.trucks.filter(t => t.state === 'free').length}/${db.trucks.length}</b><span>машин свободно</span></div>
+        <div class="kpi ${db.orders.filter(o => o.saby === 'none' && o.status !== 'cancelled').length ? 'bad' : 'ok'}"><b>${db.orders.filter(o => o.saby === 'none' && o.status !== 'cancelled').length}</b><span>не передано в Saby</span></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2>Путь одной заявки</h2>
+        <div class="flow">${[['phone', 'Звонок / сайт / бот', 'orders'], ['orders', 'Заявка (один ввод)', 'orders'], ['saby', 'Saby TMS', 'saby'], ['dispatch', 'Диспетчер назначает машину', 'dispatch'], ['driver', 'Бот водителя: статусы и фото', 'driver'], ['notify', 'Клиенту: «выехала / на месте»', 'notify'], ['summary', 'Утренняя сводка директору', 'summary']]
+          .map(([i, t, g]) => `<a class="fs" href="#/${g}"><span class="fi">${A.ico(i, 20)}</span>${t}</a>`).join(`<i>${A.ico('arrow', 14)}</i>`)}</div></div>
+      <div class="grid g2">
+        <div class="card"><h2>Как показать за 3 минуты</h2><ol class="small" style="margin:0;padding-left:18px;line-height:1.7">
+          <li><a href="#/orders">Заявки</a> → «Новая заявка» → ввести телефон <b>+7 916 210-44-18</b>: клиент находится сам, прошлый заказ повторяется одной кнопкой.</li>
+          <li><a href="#/saby">Saby TMS</a> → выгрузить новые заявки в файл или «отправить через API» (в демо это имитация).</li>
+          <li><a href="#/dispatch">Диспетчерская</a> → назначить машину на заявку.</li>
+          <li><a href="#/driver">Бот водителя</a> → нажимать «Загрузился», «Выехал», «На месте», «Выгрузил».</li>
+          <li><a href="#/notify">Уведомления</a>: видно, что клиент получил каждое сообщение сам, без звонков.</li>
+          <li><a href="#/summary">Сводка директора</a>: всё собралось само.</li></ol></div>
+        <div class="card"><h2>Модули</h2><div class="mods">${A.mods.filter(m => m.id !== 'home').sort((a, b) => a.order - b.order).map(m => `<a href="#/${m.id}" class="mod"><span class="mi">${A.ico(m.icon, 18)}</span><b>${A.esc(m.title)}</b><small>${A.esc(m.group)}</small></a>`).join('')}</div></div>
+      </div>
+      <div class="card"><h2>Последние события</h2><div class="small">${db.log.slice(0, 12).map(l => `<div style="padding:3px 0;border-bottom:1px dashed #eee"><span class="muted">${l.t} · ${A.esc(l.who)}</span> — ${A.esc(l.text)}</div>`).join('') || '<div class="muted">Пока пусто — создайте заявку.</div>'}</div></div>`;
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+EGM.mod({
+  id: 'saby', title: 'Saby TMS', group: 'Офис', icon: 'saby', order: 20,
+  render(el, A) {
+    const fields = [['Номер заявки', o => o.no], ['Дата', o => o.date], ['Интервал', o => o.slot], ['Заказчик', o => A.client(o)?.name], ['ИНН', o => A.client(o)?.inn], ['Контакт', o => o.contact], ['Телефон', o => o.phone],
+      ['Груз', o => A.mat(o).name], ['Вес, т', o => o.tons || ''], ['Рейсов', o => o.trips], ['Пункт погрузки', o => 'Карьер / база (уточнить)'], ['Пункт разгрузки', o => o.address], ['Стоимость, ₽', o => o.total], ['Комментарий', o => o.comment]];
+    const draw = () => {
+      const db = A.db, pend = db.orders.filter(o => o.saby !== 'synced' && !['cancelled'].includes(o.status) && o.status !== 'new');
+      el.innerHTML = `<h1 class="pt">Передача в Saby TMS</h1><p class="sub">Вместо копирования из Excel руками. Два режима: работаем через API, если тариф Saby это позволяет, иначе выгружаем файл, который загружается в Saby в одно действие.</p>
+      <div class="note" style="margin-bottom:14px"><b>Уточнить у ЕГМ и менеджера Saby:</b> есть ли в их тарифе доступ к API для создания заказов TMS, какие поля заказа обязательны, есть ли в Saby импорт заказов из Excel или CSV. До ответа работает режим «файл», а API в демо только имитируется.</div>
+      <div class="grid g3 kpis"><div class="kpi ${pend.length ? 'bad' : 'ok'}"><b>${pend.length}</b><span>ждут передачи</span></div>
+        <div class="kpi"><b>${db.orders.filter(o => o.saby === 'exported').length}</b><span>выгружено файлом</span></div><div class="kpi ok"><b>${db.orders.filter(o => o.saby === 'synced').length}</b><span>в Saby</span></div></div>
+      <div class="card" style="margin-top:14px"><div class="row"><h2 style="margin:0">Очередь на передачу</h2>
+        <button class="btn sec sp" id="csv" ${pend.length ? '' : 'disabled'}>${A.ico('download', 14)} Файл для импорта (CSV, ${pend.length})</button><button class="btn" id="api" ${pend.length ? '' : 'disabled'}>Отправить через API (демо)</button></div>
+        <div class="tw" style="margin-top:10px"><table class="t"><thead><tr>${fields.slice(0, 8).map(f => `<th>${f[0]}</th>`).join('')}<th>Статус</th></tr></thead><tbody>
+        ${pend.map(o => `<tr>${fields.slice(0, 8).map(f => `<td>${A.esc(f[1](o))}</td>`).join('')}<td>${o.saby === 'exported' ? '<span class="chip or">в файле</span>' : '<span class="chip">новая</span>'}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">Всё передано</td></tr>'}</tbody></table></div></div>
+      <div class="card"><h2>Соответствие полей: наша заявка → заказ Saby TMS</h2><p class="small muted">Черновик. Сверим, когда ЕГМ пришлёт пример своего Excel и скриншот формы заказа в Saby.</p>
+      <div class="tw"><table class="t"><tbody>${fields.map(f => `<tr><td>${f[0]}</td><td class="muted">→ поле Saby: <i>уточнить</i></td></tr>`).join('')}</tbody></table></div></div>`;
+      A.$('#csv', el).onclick = () => {
+        const rows = [fields.map(f => f[0])].concat(pend.map(o => fields.map(f => f[1](o))));
+        const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `saby_import_${db.today}.csv`; a.click();
+        A.update(d => d.orders.forEach(o => { if (pend.find(p => p.id === o.id) && o.saby === 'none') o.saby = 'exported'; }), `Выгружен файл для Saby (${pend.length})`, 'Менеджер');
+        A.toast('Файл скачан. В жизни: Saby → Импорт → выбрать файл');
+      };
+      A.$('#api', el).onclick = () => { const n = pend.length; A.update(d => d.orders.forEach(o => { if (pend.find(p => p.id === o.id)) { o.saby = 'synced'; o.history.push({ t: A.now(), who: 'Система', text: 'Передана в Saby TMS' }); } }), `Передано в Saby через API: ${n}`, 'Система'); A.toast(`Передано в Saby: ${n} (демо)`); };
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+EGM.mod({
+  id: 'dispatch', title: 'Диспетчерская', group: 'Логистика', icon: 'dispatch', order: 30,
+  render(el, A) {
+    const cols = [['К назначению', ['new', 'confirmed']], ['Назначены', ['assigned', 'loading']], ['В пути / на объекте', ['transit', 'arrived']], ['Выполнены', ['done']]];
+    const draw = () => {
+      const db = A.db, td = db.orders.filter(o => o.date === db.today && o.status !== 'cancelled');
+      const late = td.filter(o => ['confirmed', 'new'].includes(o.status) && o.slot.slice(0, 2) <= String(new Date().getHours()).padStart(2, '0') && o.slot.slice(0, 2) !== '22');
+      el.innerHTML = `<h1 class="pt">Диспетчерская</h1><p class="sub">Все рейсы на сегодня и все машины на одном экране. Статусы обновляет сам водитель из бота, звонить не нужно.</p>
+      ${late.length ? `<div class="note bad" style="margin-bottom:14px">${A.ico('alert', 15)} Начался интервал, а машины нет: ${late.map(o => `<b>${o.no}</b> (${o.slot})`).join(', ')}</div>` : ''}
+      <div class="dlay"><div class="board">${cols.map(([n, st]) => { const l = td.filter(o => st.includes(o.status)); return `<div class="col"><h3>${n}<span>${l.length}</span></h3>${l.map(o => `
+        <div class="oc" data-id="${o.id}" style="border-left-color:${A.STATUSES[o.status].color}"><div class="row"><b>${o.no}</b><span class="sp small muted">${o.slot}</span></div>
+        <div class="small">${A.esc(A.mat(o).name)}, ${A.vol(o)}</div><div class="small muted">${A.esc(o.address)}</div>
+        <div class="row" style="margin-top:6px">${A.badge(o.status)}${A.truck(o) ? `<span class="chip">${A.truck(o).plate}</span>` : ''}</div>
+        ${['new', 'confirmed'].includes(o.status) ? `<select class="as" data-id="${o.id}"><option value="">Назначить…</option>${db.trucks.filter(t => t.state === 'free').map(t => `<option value="${t.id}">${t.plate} · ${t.cap} т · ${A.esc(A.driverById(t.driverId)?.name)}</option>`).join('')}</select>` : ''}</div>`).join('') || '<div class="empty small" style="padding:28px 8px;border:1px dashed var(--line);border-radius:8px">Пока нет рейсов</div>'}</div>`; }).join('')}</div>
+      <div class="card"><h2>Машины</h2>${db.trucks.map(t => { const o = db.orders.find(x => x.truckId === t.id && x.date === db.today && !['done', 'cancelled'].includes(x.status)); return `<div class="truck">
+        <div class="row"><b>${t.plate}</b><span class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${A.esc(t.model)} · ${t.cap}&nbsp;т</span><span class="sp">${t.state === 'repair' ? '<span class="badge" style="--c:var(--bad)">ремонт</span>' : o ? A.badge(o.status) : '<span class="badge" style="--c:var(--ok)">свободна</span>'}</span></div>
+        <div class="small muted">${A.esc(A.driverById(t.driverId)?.name)} · ${A.esc(A.driverById(t.driverId)?.messenger)}${o ? ` · ${o.no} → ${A.esc(o.address)}` : ` · ${A.esc(t.pos)}`}</div></div>`; }).join('')}</div></div>`;
+      A.$$('.as', el).forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = () => { if (s.value) { A.assign(s.dataset.id, s.value); A.toast('Машина назначена, водителю ушло задание в бот'); } }; });
+      A.$$('.oc', el).forEach(c => c.onclick = () => window.EGM_openOrderCard(A, c.dataset.id));
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+/* ==== m_03_driver_notify_summary.js ==== */
+/* Модуль 3: бот водителя · Модуль 8: уведомления · Модуль 5: утренняя сводка */
+EGM.mod({
+  id: 'driver', title: 'Бот водителя', group: 'Логистика', icon: 'driver', order: 40,
+  render(el, A) {
+    let did = (A.db.orders.find(o => o.driverId && !['done', 'cancelled'].includes(o.status)) || {}).driverId || 'd1';
+    const steps = { assigned: ['loading', 'Загрузился'], loading: ['transit', 'Выехал к клиенту'], transit: ['arrived', 'На объекте'], arrived: ['done', 'Выгрузил'] };
+    const draw = () => {
+      const db = A.db, dr = A.driverById(did);
+      const mine = db.orders.filter(o => o.driverId === did && o.date === db.today);
+      const cur = mine.find(o => !['done', 'cancelled'].includes(o.status));
+      const msgs = db.notifications.filter(n => n.to === 'driver' && n.driverId === did).slice().reverse();
+      const hist = cur ? cur.history.filter(h => h.who === dr.name) : [];
+      el.innerHTML = `<h1 class="pt">Бот водителя</h1><p class="sub">Водитель получает задание в Telegram или MAX и отмечает каждый шаг кнопкой. Диспетчер и клиент видят статус сразу.</p>
+      <div class="grid g2" style="align-items:start">
+        <div><label class="f" style="max-width:360px;margin:0 auto 10px">Смотреть как водитель<select id="dsel">${db.drivers.map(d => `<option value="${d.id}" ${d.id === did ? 'selected' : ''}>${A.esc(d.name)} (${d.messenger})</option>`).join('')}</select></label>
+        <div class="phone"><div class="ph"><div class="av">E</div><div><b>ЕГМ · Рейсы</b><div class="small muted">бот · ${dr.messenger}</div></div></div>
+          <div class="msgs" id="msgs">${msgs.map(m => `<div class="msg">${A.esc(m.text)}<small>${m.t.slice(11)}</small></div>`).join('')}
+          ${cur ? `<div class="msg"><b>Текущий рейс ${cur.no}</b>\n${A.esc(A.mat(cur).name)}, ${A.vol(cur)}\nАдрес: ${A.esc(cur.address)}\nВремя: ${cur.slot}\nКонтакт: ${A.esc(cur.contact)}, ${A.esc(cur.phone)}${cur.comment ? '\nКомментарий: ' + A.esc(cur.comment) : ''}</div>` : ''}
+          ${hist.map(h => `<div class="msg me">${A.esc(h.text)}<small>${h.t.slice(11)}</small></div>`).join('')}
+          ${!cur ? `<div class="msg">Активных рейсов нет. Новое задание придёт сюда.</div>` : ''}</div>
+          <div class="kb">${cur && steps[cur.status] ? `<button class="wide" id="step">${steps[cur.status][1]}</button>` : ''}
+            ${cur ? `<button id="nav">${A.ico('compass', 15)} Навигатор</button><button id="ph">${A.ico('camera', 15)} Фото ТТН / талона</button><button id="pb" class="wide">${A.ico('alert', 15)} Проблема на рейсе</button>` : '<button class="wide" disabled>Ждём задание</button>'}</div></div></div>
+        <div class="card"><h2>Как это работает</h2><ol class="small" style="padding-left:18px;line-height:1.7;margin:0">
+          <li>Диспетчер назначает машину, и водителю сразу приходит задание с адресом, временем и контактом.</li>
+          <li>Водитель нажимает одну кнопку на каждом шаге. Время отметки сохраняется в заявке.</li>
+          <li>Фото ТТН или талона прикрепляются к заявке, их видят бухгалтерия и клиент в кабинете.</li>
+          <li>Кнопка «Навигатор» открывает Яндекс Навигатор сразу с адресом.</li>
+          <li>Кнопка «Проблема» сразу пишет диспетчеру: пробка, не пускают, нет разгрузки.</li></ol>
+          <p class="note small" style="margin-top:12px">Если машин нет на этом экране, назначьте рейс в <a href="#/dispatch">Диспетчерской</a>.</p></div></div>`;
+      A.$('#dsel', el).onchange = e => { did = e.target.value; draw(); };
+      const m = A.$('#msgs', el); m.scrollTop = m.scrollHeight;
+      if (cur) {
+        const s = A.$('#step', el); if (s) s.onclick = () => A.setStatus(cur.id, steps[cur.status][0], dr.name);
+        A.$('#nav', el).onclick = () => window.open('https://yandex.ru/maps/?mode=routes&rtext=~' + encodeURIComponent(cur.address), '_blank');
+        A.$('#ph', el).onclick = () => { A.update(d => { const o = d.orders.find(x => x.id === cur.id); const n = 'ТТН_' + o.no + '_' + (o.photos.length + 1) + '.jpg'; o.photos.push(n); o.history.push({ t: A.now(), who: dr.name, text: 'Фото документа: ' + n }); }, `${cur.no}: фото документа`, dr.name); A.toast('Фото прикреплено к заявке'); };
+        A.$('#pb', el).onclick = () => { const t = prompt('Что случилось?', 'Пробка на МКАД, задержка ~40 мин'); if (t) { A.update(d => { const o = d.orders.find(x => x.id === cur.id); o.history.push({ t: A.now(), who: dr.name, text: 'Проблема: ' + t }); A.notify({ to: 'office', orderId: o.id, text: `Проблема ${o.no}: ${t}` }); }, `${cur.no}: проблема — ${t}`, dr.name); A.toast('Диспетчер получил сообщение'); } };
+      }
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+EGM.mod({
+  id: 'notify', title: 'Уведомления', group: 'Клиенты', icon: 'notify', order: 60,
+  render(el, A) {
+    let who = 'client';
+    const draw = () => {
+      const db = A.db, l = db.notifications.filter(n => n.to === who);
+      el.innerHTML = `<h1 class="pt">Уведомления</h1><p class="sub">Система сама пишет клиенту, водителю и офису на каждом шаге заявки. Звонков «где машина?» становится меньше.</p>
+      <div class="card"><div class="row">${[['client', 'Клиентам'], ['driver', 'Водителям'], ['office', 'Офису'], ['director', 'Директору']].map(([k, n]) => `<button class="btn sm ${who === k ? '' : 'sec'}" data-w="${k}">${n} (${db.notifications.filter(x => x.to === k).length})</button>`).join('')}</div></div>
+      <div class="card"><h2>Шаблоны сообщений клиенту</h2><div class="tw"><table class="t"><tbody>
+        <tr><td>${A.badge('confirmed')}</td><td class="small">Заявка З-1050 принята: щебень 20–40, 25 т, 12 нояб., 09:00–12:00. Сумма 69 250 ₽.</td></tr>
+        <tr><td>${A.badge('assigned')}</td><td class="small">По заявке назначена машина М056ТР 750, водитель Николай.</td></tr>
+        <tr><td>${A.badge('transit')}</td><td class="small">Машина выехала к вам, будет примерно через 1–1,5 часа.</td></tr>
+        <tr><td>${A.badge('arrived')}</td><td class="small">Машина на объекте, начинает выгрузку.</td></tr>
+        <tr><td>${A.badge('done')}</td><td class="small">Заявка выполнена, документы в личном кабинете.</td></tr></tbody></table></div>
+        <p class="small muted">Каналы: Telegram, MAX, SMS. Какие подключить и как писать, решаем по ответам анкеты.</p></div>
+      <div class="card"><h2>Журнал</h2>${l.map(n => `<div style="padding:6px 0;border-bottom:1px solid #eef0f3" class="small"><span class="muted">${n.t}${n.channel ? ' · ' + n.channel : ''}${n.clientId ? ' · ' + A.esc(db.clients.find(c => c.id === n.clientId)?.name) : ''}${n.driverId ? ' · ' + A.esc(A.driverById(n.driverId)?.name) : ''}</span><br>${A.esc(n.text)}</div>`).join('') || '<div class="empty">Пока нет. Создайте заявку или поменяйте её статус.</div>'}</div>`;
+      A.$$('[data-w]', el).forEach(b => b.onclick = () => { who = b.dataset.w; draw(); });
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+EGM.mod({
+  id: 'summary', title: 'Сводка директора', group: 'Руководитель', icon: 'summary', order: 50,
+  render(el, A) {
+    const draw = () => {
+      const db = A.db, y = '2026-11-10', yo = db.orders.filter(o => o.date === y), to = db.orders.filter(o => o.date === db.today && o.status !== 'cancelled');
+      const done = yo.filter(o => o.status === 'done'), canc = yo.filter(o => o.status === 'cancelled');
+      const rev = done.reduce((s, o) => s + o.total, 0), tons = done.reduce((s, o) => s + (o.tons || 0), 0);
+      const debt = db.clients.filter(c => c.debt > 0), unpaid = done.filter(o => !o.paid);
+      const notSaby = db.orders.filter(o => o.saby === 'none' && !['cancelled', 'new'].includes(o.status));
+      const busy = db.trucks.filter(t => t.state !== 'repair').length;
+      const calls = db.calls.filter(c => c.t.startsWith(db.today) || c.t.startsWith(y));
+      const text = `Доброе утро! Сводка EGM на ${A.fmtDate(db.today)}
+
+ВЧЕРА (${A.fmtDate(y)})
+• Выполнено рейсов: ${done.reduce((s, o) => s + o.trips, 0)} (заявок ${done.length} из ${yo.length})
+• Отгружено: ${tons.toLocaleString('ru-RU')} т
+• Выручка: ${A.money(rev)}
+• Отмены: ${canc.length}${canc.map(o => `\n   — ${o.no} ${A.client(o)?.name}: ${o.comment || 'причина не указана'}`).join('')}
+
+СЕГОДНЯ
+• Заявок: ${to.length}, на сумму ${A.money(to.reduce((s, o) => s + o.total, 0))}
+• Машин в работе: ${busy} из ${db.trucks.length}${db.trucks.filter(t => t.state === 'repair').map(t => `\n   — ${t.plate} в ремонте`).join('')}
+• Без машины: ${to.filter(o => ['new', 'confirmed'].includes(o.status)).length}
+
+ДЕНЬГИ
+• Не оплачено после вчерашних рейсов: ${unpaid.length} заявок на ${A.money(unpaid.reduce((s, o) => s + o.total, 0))}
+• Должники: ${debt.map(c => `${c.name} — ${A.money(c.debt)}`).join('; ') || 'нет'}
+
+ВНИМАНИЕ
+• Не передано в Saby: ${notSaby.length}${notSaby.length ? ' (' + notSaby.map(o => o.no).join(', ') + ')' : ''}
+• Обзвон: ${calls.length} звонков${calls.length ? `, интерес — ${calls.filter(c => ['interest', 'kp', 'order'].includes(c.res)).length}` : ' (данные появятся после работы в CRM)'}`;
+      el.innerHTML = `<h1 class="pt">Утренняя сводка директора</h1><p class="sub">Каждое утро в 8:00 приходит в Telegram или MAX. Собирается сама из заявок, рейсов, оплат и звонков, руками ничего не считают.</p>
+      <div class="grid g2" style="align-items:start"><div class="phone"><div class="ph"><div class="av">E</div><div><b>ЕГМ · Директор</b><div class="small muted">ежедневно 08:00</div></div></div>
+        <div class="msgs"><div class="msg" style="max-width:96%">${A.esc(text)}<small>08:00</small></div></div>
+        <div class="kb"><button data-go="orders">${A.ico('orders', 15)} Заявки</button><button data-go="dispatch">${A.ico('dispatch', 15)} Рейсы</button><button class="wide" data-go="crm">${A.ico('crm', 15)} Обзвон по менеджерам</button></div></div>
+      <div><div class="grid g2 kpis"><div class="kpi"><b>${A.money(rev)}</b><span>выручка вчера</span></div><div class="kpi"><b>${tons} т</b><span>отгружено вчера</span></div>
+        <div class="kpi bad"><b>${A.money(debt.reduce((s, c) => s + c.debt, 0))}</b><span>дебиторка</span></div><div class="kpi ${notSaby.length ? 'bad' : 'ok'}"><b>${notSaby.length}</b><span>не в Saby</span></div></div>
+        <div class="card" style="margin-top:14px"><h2>Настройки сводки (по анкете)</h2><div class="small">Получатели: директор <i>(уточнить)</i><br>Время: 08:00 <i>(уточнить)</i><br>Канал: Telegram или MAX<br>Блоки: вчера, сегодня, деньги, внимание, обзвон.<br>Можно добавить вечернюю сводку в 19:00 или срочные сообщения, когда срывается рейс.</div>
+        <button class="btn sec" id="copy" style="margin-top:10px">Скопировать текст</button></div></div></div>`;
+      A.$('#copy', el).onclick = () => { navigator.clipboard?.writeText(text); A.toast('Скопировано'); };
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+/* ==== m_04_crm_calc.js ==== */
+/* Модуль 6: CRM обзвонов · Модуль 7: калькулятор */
+EGM.mod({
+  id: 'crm', title: 'CRM обзвонов', group: 'Продажи', icon: 'crm', order: 70,
+  render(el, A) {
+    const RES = { none: ['Не звонили', '#8a929c'], noans: ['Не дозвонились', '#e0a100'], call: ['Перезвонить', '#3b7ddd'], interest: ['Интересно', '#8a6ad6'], kp: ['Отправили КП', '#E3120B'], order: ['Заказ', '#1f9d55'], refuse: ['Отказ', '#d64545'] };
+    const seedLeads = [
+      ['ООО «ДорСтройИнвест»', '42.11', 'Москва', '+7 495 123-45-01'], ['ООО «МостГеоПроект»', '71.12', 'Москва', '+7 495 123-45-02'], ['ООО «СетьСтрой-М»', '42.21', 'Химки', '+7 498 123-45-03'],
+      ['ООО «ПодмосковьеДор»', '42.11', 'Подольск', '+7 496 123-45-04'], ['ООО «ГеоТрестИзыскания»', '71.12', 'Москва', '+7 495 123-45-05'], ['ООО «ТоннельСпецСтрой»', '42.13', 'Москва', '+7 495 123-45-06'],
+      ['ООО «СтройПлощадка 50»', '43.12', 'Мытищи', '+7 495 123-45-07'], ['ООО «ИнжКоммуникации»', '42.21', 'Балашиха', '+7 495 123-45-08'], ['ООО «Дорожник-Профи»', '42.11', 'Люберцы', '+7 495 123-45-09'],
+      ['ООО «ПроектИзыскание»', '71.12', 'Красногорск', '+7 495 123-45-10'], ['ООО «КотлованСервис»', '43.12', 'Москва', '+7 495 123-45-11'], ['ООО «МосВодоСеть-Строй»', '42.21', 'Москва', '+7 495 123-45-12']];
+    if (!A.db.leads.length) A.update(d => { d.leads = seedLeads.map((l, i) => ({ id: 'l' + i, name: l[0], okved: l[1], city: l[2], phone: l[3], res: i < 3 ? ['call', 'noans', 'kp'][i] : 'none', manager: i % 2 ? 'Дмитрий' : 'Анна', next: i === 0 ? A.TODAY : '', note: i === 0 ? 'Сказали перезвонить после 14:00, нужен щебень на объект в Подольске' : i === 2 ? 'Отправили КП на почту' : '' })); });
+    let f = 'all', mgr = 'Анна';
+    const draw = () => {
+      const db = A.db; let l = db.leads; if (f !== 'all') l = l.filter(x => x.res === f);
+      const byM = ['Анна', 'Дмитрий'].map(m => { const c = db.calls.filter(x => x.manager === m); return [m, c.length, c.filter(x => ['interest', 'kp', 'order'].includes(x.res)).length, c.filter(x => x.res === 'order').length]; });
+      const today = db.leads.filter(x => x.next && x.next <= db.today && !['order', 'refuse'].includes(x.res));
+      el.innerHTML = `<h1 class="pt">CRM обзвонов</h1><p class="sub">Каждый звонок с итогом и следующим шагом. Сюда загружается наша база: около 7 800 компаний и ещё 500 новых по ОКВЭД дорог, сетей и изысканий. В демо 12 строк для примера.</p>
+      <div class="row" style="margin-bottom:10px"><span class="small muted">Я менеджер:</span>${['Анна', 'Дмитрий'].map(m => `<button class="btn sm ${mgr === m ? '' : 'sec'}" data-m="${m}">${m}</button>`).join('')}</div>
+      ${today.length ? `<div class="note" style="margin-bottom:14px">${A.ico('notify', 15)} Сегодня перезвонить: ${today.map(x => `<b>${A.esc(x.name)}</b>`).join(', ')}</div>` : ''}
+      <div class="grid g2" style="align-items:start"><div class="card"><div class="row" style="margin-bottom:8px">${[['all', 'Все']].concat(Object.entries(RES).map(([k, v]) => [k, v[0]])).map(([k, n]) => `<button class="btn sm ${f === k ? '' : 'sec'}" data-f="${k}">${n} ${k === 'all' ? db.leads.length : db.leads.filter(x => x.res === k).length}</button>`).join('')}</div>
+        <div class="tw"><table class="t"><thead><tr><th>Компания</th><th>ОКВЭД</th><th>Телефон</th><th>Итог</th><th></th></tr></thead><tbody>
+        ${l.map(x => `<tr><td><b>${A.esc(x.name)}</b><div class="small muted">${A.esc(x.city)} · ${x.manager}${x.next ? ' · след. шаг ' + x.next.slice(5).split('-').reverse().join('.') : ''}</div>${x.note ? `<div class="small">${A.esc(x.note)}</div>` : ''}</td><td>${x.okved}</td><td style="white-space:nowrap">${x.phone}</td>
+          <td><span class="badge" style="--c:${RES[x.res][1]}">${RES[x.res][0]}</span></td><td><button class="btn sm" data-call="${x.id}">${A.ico('phone', 13)} Итог</button></td></tr>`).join('')}</tbody></table></div></div>
+      <div><div class="card"><h2>Отчёт по менеджерам</h2><table class="t"><thead><tr><th>Менеджер</th><th>Звонков</th><th>Интерес</th><th>Заказы</th></tr></thead><tbody>${byM.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
+        <p class="small muted">Цифры считаются из итогов звонков. Этот же отчёт уходит в сводку директора.</p></div>
+        <div class="card"><h2>Скрипт первого звонка</h2><div class="small" style="line-height:1.6">«Добрый день! Компания EGM, нерудные материалы с доставкой по Москве и области: песок, щебень, ПГС, свой парк самосвалов. Вы сейчас закупаете материалы на объекты? Подскажите, кто у вас отвечает за снабжение».<br><span class="muted">Полную версию сделаем по ответам анкеты: ваши цены, сильные стороны, ответы на возражения.</span></div></div></div></div>`;
+      A.$$('[data-f]', el).forEach(b => b.onclick = () => { f = b.dataset.f; draw(); });
+      A.$$('[data-m]', el).forEach(b => b.onclick = () => { mgr = b.dataset.m; draw(); });
+      A.$$('[data-call]', el).forEach(b => b.onclick = () => {
+        const x = db.leads.find(z => z.id === b.dataset.call);
+        A.modal('Итог звонка: ' + x.name, `<div class="row" style="margin-bottom:12px">${Object.entries(RES).filter(([k]) => k !== 'none').map(([k, v]) => `<button class="btn sm sec" data-r="${k}" style="border-color:${v[1]}">${v[0]}</button>`).join('')}</div>
+          <label class="f">Комментарий<textarea id="nt" rows="2">${A.esc(x.note)}</textarea></label><label class="f">Следующий шаг (дата)<input id="nx" type="date" value="${x.next || ''}"></label>
+          <p class="small muted">Если итог «Заказ», откроется новая заявка с данными клиента.</p>`, (bx, close) => {
+          bx.querySelectorAll('[data-r]').forEach(r => r.onclick = () => {
+            const res = r.dataset.r, nt = bx.querySelector('#nt').value, nx = bx.querySelector('#nx').value;
+            A.update(d => { const z = d.leads.find(q => q.id === x.id); z.res = res; z.note = nt; z.next = nx; z.manager = mgr; d.calls.push({ t: A.now(), leadId: x.id, manager: mgr, res }); }, `Звонок: ${x.name} — ${RES[res][0]}`, mgr);
+            close(); A.toast('Итог звонка сохранён');
+            if (res === 'order') { const c = A.upsertClient({ name: x.name, phone: x.phone, contact: x.name, manager: mgr }); window.EGM_openOrderForm(A, { phone: c.phone, name: c.name }); }
+          });
+        });
+      });
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+EGM.mod({
+  id: 'calc', title: 'Калькулятор цены', group: 'Продажи', icon: 'calc', order: 80,
+  render(el, A) {
+    el.innerHTML = `<h1 class="pt">Калькулятор цены</h1><p class="sub">Менеджер называет цену прямо во время звонка. Расчёт тот же, что в заявке, на сайте и в боте клиента. Цены и зоны в демо примерные, настоящие возьмём из анкеты.</p>
+    <div class="grid g2" style="align-items:start"><div class="card">
+      <label class="f">Материал<select id="m">${A.MATERIALS.map(m => `<option value="${m.id}">${m.name} — ${A.money(m.price)}/${m.unit}</option>`).join('')}</select></label>
+      <div class="row" style="gap:8px"><label class="f" style="flex:1">Объём<input id="v" type="number" min="1" value="30"></label><label class="f" style="width:110px">Единица<select id="u"><option value="т">тонны</option><option value="м3">м³</option><option value="рейс">рейсы</option></select></label></div>
+      <label class="f">Куда везём<select id="z">${A.ZONES.map(z => `<option value="${z.id}">${z.name} — ${A.money(z.trip)}/рейс</option>`).join('')}</select></label>
+      <div class="row"><label class="small"><input type="checkbox" id="ur"> Срочно, сегодня (+10%)</label><label class="small"><input type="checkbox" id="ni"> Ночью (+15%)</label></div></div>
+      <div class="card"><div class="small muted">Итого с доставкой</div><div class="cal-res" id="tot"></div><div id="det" class="small" style="line-height:1.7;margin-top:6px"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="mk">Оформить заявку</button><button class="btn sec" id="cp">Текст для клиента</button></div></div></div>`;
+    const $ = s => A.$(s, el); let p;
+    const rc = () => {
+      const m = A.MATERIALS.find(x => x.id === $('#m').value);
+      if (m.unit === 'рейс') $('#u').value = 'рейс'; else if ($('#u').value === 'рейс') $('#u').value = 'т';
+      p = A.calcPrice({ materialId: m.id, volume: $('#v').value, unit: $('#u').value, zoneId: $('#z').value, urgent: $('#ur').checked, night: $('#ni').checked });
+      $('#tot').textContent = A.money(p.total);
+      $('#det').innerHTML = (p.tons ? `Вес: <b>${p.tons} т</b>${$('#u').value === 'м3' ? ` (насыпная плотность ${m.density} т/м³)` : ''}<br>` : '') + `Машин: <b>${p.trips}</b> по ${A.TRUCK_T} т<br>Материал: ${A.money(p.materialSum)}<br>Доставка: ${A.money(p.delivery)}${p.coef > 1 ? `<br>Надбавка: ×${p.coef.toFixed(2)}` : ''}<br><b>За тонну с доставкой: ${p.tons ? A.money(p.total / p.tons) : '—'}</b>`;
+    };
+    ['#m', '#v', '#u', '#z', '#ur', '#ni'].forEach(s => $(s).oninput = rc); rc();
+    $('#mk').onclick = () => { const pre = { materialId: p.material.id, volume: $('#v').value, unit: $('#u').value, zoneId: p.zone.id }; A.go('orders'); setTimeout(() => window.EGM_openOrderForm(A, pre), 60); };
+    $('#cp').onclick = () => { navigator.clipboard?.writeText(`${p.material.name}, ${$('#v').value} ${$('#u').value}${p.tons ? ` (${p.tons} т)` : ''}, доставка: ${p.zone.name}. Итого ${A.money(p.total)} с доставкой, ${p.trips} машин.`); A.toast('Текст скопирован'); };
+  }
+});
+
+/* ==== m_05_cabinet_site.js ==== */
+/* Модуль 9: личный кабинет + бот клиента · Модуль 10: сайт */
+EGM.mod({
+  id: 'cabinet', title: 'Кабинет и бот клиента', group: 'Клиенты', icon: 'cabinet', order: 90,
+  render(el, A) {
+    let cid = 'c1', chat = [], st = null, draft = {};
+    const draw = () => {
+      const db = A.db, c = db.clients.find(x => x.id === cid), my = db.orders.filter(o => o.clientId === cid).sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+      const last = my[0];
+      el.innerHTML = `<h1 class="pt">Личный кабинет и бот клиента</h1><p class="sub">Постоянный клиент сам оформляет или повторяет заказ, следит за машиной и скачивает документы. Его заявка попадает в ту же общую базу.</p>
+      <label class="f" style="max-width:340px">Смотреть как клиент<select id="cs">${db.clients.map(x => `<option value="${x.id}" ${x.id === cid ? 'selected' : ''}>${A.esc(x.name)}</option>`).join('')}</select></label>
+      <div class="grid g2" style="align-items:start"><div>
+        <div class="card"><div class="row"><div><b style="font-size:16px">${A.esc(c.name)}</b><div class="small muted">${A.esc(c.contact)} · ${A.esc(c.phone)} · ${A.esc(c.terms)}${c.discount ? ` · скидка ${c.discount}%` : ''}</div></div>
+          <button class="btn sp" id="rep" ${last ? '' : 'disabled'}>${A.ico('repeat', 14)} Повторить последний</button></div>
+          ${c.debt ? `<div class="note small" style="margin-top:10px">Задолженность: <b>${A.money(c.debt)}</b> · <a href="#" onclick="return false">скачать акт сверки</a></div>` : ''}</div>
+        <div class="card"><h2>Мои заказы</h2>${my.map(o => `<div style="padding:9px 0;border-bottom:1px solid #eef0f3"><div class="row"><b>${o.no}</b>${A.badge(o.status)}<span class="sp">${A.money(o.total)}</span></div>
+          <div class="small">${A.esc(A.mat(o).name)}, ${A.vol(o)} · ${A.fmtDate(o.date)} ${o.slot}</div><div class="small muted">${A.esc(o.address)}</div>
+          ${A.truck(o) && !['done', 'cancelled'].includes(o.status) ? `<div class="small">${A.ico('dispatch', 14)} ${A.truck(o).plate}, водитель ${A.esc(A.driver(o)?.name)}</div>` : ''}
+          ${o.status === 'done' ? `<div class="small"><a href="#" onclick="return false">${A.ico('file', 13)} УПД</a> · <a href="#" onclick="return false">${A.ico('file', 13)} ТТН</a>${o.photos.length ? ' · ' + o.photos.map(p => `<a href="#" onclick="return false">${A.ico('camera', 13)} ${A.esc(p)}</a>`).join(' · ') : ''}</div>` : ''}</div>`).join('') || '<div class="empty">Заказов нет</div>'}</div></div>
+      <div class="phone"><div class="ph"><div class="av">E</div><div><b>ЕГМ · Заказ материалов</b><div class="small muted">бот для клиентов</div></div></div>
+        <div class="msgs" id="cm">${chat.map(m => `<div class="msg ${m.me ? 'me' : ''}">${A.esc(m.t)}</div>`).join('')}</div>
+        <div class="kb" id="kb"></div></div></div>`;
+      const kb = A.$('#kb', el), say = (t, me) => chat.push({ t, me });
+      const btns = (list) => kb.innerHTML = list.map((b, i) => `<button data-i="${i}" class="${b.w ? 'wide' : ''}">${A.esc(b.t)}</button>`).join('') || '';
+      let list = [];
+      if (!chat.length) say(`Здравствуйте, ${c.contact.split(' ')[0]}! Это бот EGM. Чем помочь?`);
+      if (!st) list = [{ t: 'Новый заказ', f: () => { st = 'mat'; say('Новый заказ', 1); say('Какой материал нужен?'); } }, { t: 'Повторить', f: () => repeat() }, { t: 'Где моя машина?', f: () => { say('Где моя машина?', 1); const a = my.find(o => ['assigned', 'loading', 'transit', 'arrived'].includes(o.status)); say(a ? `${a.no}: ${A.STATUSES[a.status].name}${A.truck(a) ? ', машина ' + A.truck(a).plate : ''}.` : 'Сейчас машин в пути нет.'); } }, { t: 'Узнать цену', w: 1, f: () => A.go('calc') }];
+      else if (st === 'mat') list = A.MATERIALS.slice(0, 8).map(m => ({ t: m.name, f: () => { draft.materialId = m.id; draft.unit = m.unit === 'рейс' ? 'рейс' : 'т'; say(m.name, 1); st = 'vol'; say(m.unit === 'рейс' ? 'Сколько рейсов?' : 'Сколько тонн?'); } }));
+      else if (st === 'vol') list = (draft.unit === 'рейс' ? [1, 2, 3, 5] : [15, 25, 50, 100]).map(v => ({ t: v + (draft.unit === 'рейс' ? ' рейс.' : ' т'), f: () => { draft.volume = v; say(v + ' ' + draft.unit, 1); st = 'adr'; say('Куда везём?'); } }));
+      else if (st === 'adr') list = [...new Set(my.map(o => o.address))].slice(0, 3).map(a => ({ t: a, w: 1, f: () => pickAdr(a) })).concat([{ t: 'Другой адрес', w: 1, f: () => { const a = prompt('Адрес выгрузки'); if (a) pickAdr(a); } }]);
+      else if (st === 'ok') { const p = A.calcPrice(Object.assign({ zoneId: draft.zoneId || 'z1' }, draft)); list = [{ t: `Подтвердить · ${A.money(Math.round(p.total * (1 - c.discount / 100) / 10) * 10)}`, w: 1, f: () => { const o = A.addOrder(Object.assign({ clientId: c.id, phone: c.phone, contact: c.contact, source: 'cabinet', date: '2026-11-12', slot: '09:00–12:00' }, draft), c.contact); say('Подтверждаю', 1); say(`Готово! Заявка ${o.no} на 12 ноября, 09:00–12:00. Менеджер её подтвердит, а статус машины придёт сюда.`); st = null; draft = {}; A.toast('Заявка из бота появилась в общей базе'); } }, { t: 'Отмена', w: 1, f: () => { st = null; draft = {}; say('Отмена', 1); say('Хорошо. Чем ещё помочь?'); } }]; }
+      function pickAdr(a) { draft.address = a; const prev = my.find(o => o.address === a); draft.zoneId = prev ? prev.zoneId : 'z2'; say(a, 1); st = 'ok'; const p = A.calcPrice(draft); say(`Проверьте заказ:\n${A.MATERIALS.find(m => m.id === draft.materialId).name}, ${draft.volume} ${draft.unit}\nАдрес: ${a}\nДата: завтра, 09:00–12:00\nСумма: ${A.money(Math.round(p.total * (1 - c.discount / 100) / 10) * 10)}`); }
+      function repeat() { if (!last) return; say('Повторить последний', 1); draft = { materialId: last.materialId, volume: last.volume, unit: last.unit, zoneId: last.zoneId, address: last.address }; st = 'ok'; say(`Повторяем ${last.no}: ${A.mat(last).name}, ${A.vol(last)} → ${last.address}. На завтра, 09:00–12:00?`); }
+      btns(list);
+      A.$$('#kb button', el).forEach(b => b.onclick = () => { list[+b.dataset.i].f(); draw(); });
+      A.$('#rep', el).onclick = () => { repeat(); draw(); };
+      A.$('#cs', el).onchange = e => { cid = e.target.value; chat = []; st = null; draft = {}; draw(); };
+      const m = A.$('#cm', el); m.scrollTop = m.scrollHeight;
+    };
+    draw(); return A.on(draw);
+  }
+});
+
+EGM.mod({
+  id: 'site', title: 'Сайт (макет)', group: 'Клиенты', icon: 'site', order: 100,
+  render(el, A) {
+    const col = { sand_k: '#d9b77e', sand_m: '#e6cf9c', gr_20_40: '#8c8f94', gr_5_20: '#a3a6ab', lime_20_40: '#cfc8b8', pgs: '#b59a72', soil: '#5b4632', recycle: '#7d7570' };
+    el.innerHTML = `<h1 class="pt">Сайт: макет главной</h1><p class="sub">Вместо нынешнего egm-nerud.ru. Калькулятор и форма на сайте пишут заявку прямо в систему, она сразу появляется у менеджера. Тексты и цены условные.</p>
+    <div class="site"><div class="nav"><b style="font-size:18px;color:var(--gr)">ЕГМ</b><span>Материалы</span><span>Доставка</span><span>Вывоз снега</span><span>Контакты</span><span class="sp"><b>+7 (XXX) XXX-XX-XX</b></span><a class="btn sm" href="#/cabinet">Личный кабинет</a></div>
+      <div class="hero"><h2>Песок, щебень и ПГС<br><b>с доставкой за 1 день</b></h2><p style="opacity:.85;max-width:520px">Свои самосвалы по Москве и области. Посчитайте цену с доставкой за 10 секунд и оформите заказ без звонка.</p>
+        <div class="row" style="margin-top:14px"><a class="btn" href="#calcS">Рассчитать цену</a><span class="chip glass">${A.ico('check', 12)} свой парк</span><span class="chip glass">${A.ico('check', 12)} работаем с НДС</span><span class="chip glass">${A.ico('check', 12)} документы в кабинете</span></div></div>
+      <div class="sec"><h2 style="margin-top:0">Материалы</h2><div class="grid g4">${A.MATERIALS.filter(m => m.unit !== 'рейс').map(m => `<div class="prod"><div class="pic" style="background:radial-gradient(circle at 30% 40%,#ffffff40 0 6%,transparent 7%),radial-gradient(circle at 70% 60%,#00000020 0 8%,transparent 9%),${col[m.id]}"></div><b>${m.name}</b><div class="small muted">от ${A.money(m.price)}/т</div></div>`).join('')}</div></div>
+      <div class="sec" id="calcS" style="background:#fafbfc"><h2 style="margin-top:0">Рассчитать и заказать</h2><div class="grid g2">
+        <div><label class="f">Материал<select id="sm">${A.MATERIALS.map(m => `<option value="${m.id}">${m.name}</option>`).join('')}</select></label>
+          <div class="row" style="gap:8px"><label class="f" style="flex:1">Объём<input id="sv" type="number" value="25" min="1"></label><label class="f" style="width:100px">Ед.<select id="su"><option value="т">т</option><option value="м3">м³</option><option value="рейс">рейс</option></select></label></div>
+          <label class="f">Куда<select id="sz">${A.ZONES.map(z => `<option value="${z.id}">${z.name}</option>`).join('')}</select></label></div>
+        <div><div class="small muted">Стоимость с доставкой</div><div class="cal-res" id="st"></div><div class="small muted" id="sd"></div>
+          <label class="f" style="margin-top:10px">Телефон<input id="sp" placeholder="+7 ..."></label><label class="f">Адрес объекта<input id="sa"></label><button class="btn" id="sgo">Оставить заявку</button></div></div></div>
+      <div class="sec small muted">© ЕГМ · нерудные материалы · Москва и Московская область</div></div>`;
+    const $ = s => A.$(s, el);
+    const rc = () => { const m = A.MATERIALS.find(x => x.id === $('#sm').value); if (m.unit === 'рейс') $('#su').value = 'рейс'; else if ($('#su').value === 'рейс') $('#su').value = 'т'; const p = A.calcPrice({ materialId: m.id, volume: $('#sv').value, unit: $('#su').value, zoneId: $('#sz').value }); $('#st').textContent = A.money(p.total); $('#sd').textContent = `${p.tons ? p.tons + ' т · ' : ''}${p.trips} машин`; };
+    ['#sm', '#sv', '#su', '#sz'].forEach(s => $(s).oninput = rc); rc();
+    $('#sgo').onclick = () => {
+      const ph = $('#sp').value.trim(), ad = $('#sa').value.trim(); if (ph.replace(/\D/g, '').length < 10 || !ad) { A.toast('Укажите телефон и адрес'); return; }
+      const c = A.upsertClient({ name: 'Клиент с сайта ' + ph, phone: ph, contact: 'с сайта' });
+      const o = A.addOrder({ clientId: c.id, phone: ph, contact: c.contact, materialId: $('#sm').value, volume: +$('#sv').value, unit: $('#su').value, zoneId: $('#sz').value, address: ad, source: 'site', date: '2026-11-12' }, 'Сайт');
+      A.toast(`Заявка ${o.no} с сайта у менеджера (раздел «Заявки», статус «Новая»)`); $('#sp').value = ''; $('#sa').value = '';
+    };
+  }
+});
+</script></body></html>

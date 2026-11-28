@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ЕГМ НЕРУД — система и инструменты</title><link rel="icon" href="data:,">
+<style>*{box-sizing:border-box;margin:0}body{font:16px/1.5 Inter,-apple-system,Segoe UI,Arial,sans-serif;background:#f5f5f7;color:#141518}
+main{max-width:1180px;margin:auto;padding:80px 24px}h1{font-size:clamp(36px,6vw,68px);line-height:1;letter-spacing:-.04em}h1 i{font-style:normal;color:#E3120B}
+.lead{margin-top:16px;color:#55585e;font-size:18px;max-width:560px}
+.it{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;padding:56px 0;border-top:1px solid #e1e2e6;margin-top:56px;color:inherit;text-decoration:none}
+.it+.it{margin-top:0}.im{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #e1e2e6,0 20px 40px -24px rgba(0,0,0,.25);aspect-ratio:16/10;background:#fff}
+.im img{width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .7s cubic-bezier(.2,.7,.2,1)}.it:hover img{transform:scale(1.02)}
+.n{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#6b6e75}h2{font-size:32px;letter-spacing:-.025em;margin:10px 0 12px;line-height:1.1}
+.d{color:#55585e}.go{display:inline-block;margin-top:22px;font-weight:600;border-bottom:1px solid currentColor}.it:hover .go{color:#E3120B}
+.ex{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.ex img{width:calc(33.3% - 8px);border-radius:8px;box-shadow:0 0 0 1px #e1e2e6}
+.ic{aspect-ratio:16/10;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #e1e2e6;display:grid;place-items:center}
+footer{color:#6b6e75;font-size:14px;padding-top:32px;border-top:1px solid #e1e2e6}
+@media(max-width:760px){main{padding:48px 20px}.it{grid-template-columns:1fr;gap:20px;padding:40px 0}h2{font-size:26px}}
+</style></head><body><main>
+<h1>ЕГМ НЕРУД<br>система <i>и</i> инструменты</h1><p class="lead">Макет внутренней системы, из которого будет сделана финальная версия, и инструмент для очистки Excel. Оба работают прямо в браузере, данные никуда не отправляются.</p>
+<a class="it" href="sistema/"><span class="im"><img src="shots/orders_d.png" alt="Заявки"></span><span><span class="n">01 · Макет системы</span><h2>Единая система ЕГМ</h2><span class="d">Заявки, Saby TMS, диспетчерская, бот водителя, уведомления клиенту, сводка директора, CRM обзвонов, расчёт цены, кабинет клиента. Демо-данные условные.</span><br><span class="go">Открыть макет →</span></span></a>
+<div class="ex"><img src="shots/dispatch_d.png" alt="Диспетчерская"><img src="shots/summary_d.png" alt="Сводка"><img src="shots/home_d.png" alt="Обзор"></div>
+<a class="it" href="ochistka/"><span class="ic"><svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#141518" stroke-width="1.5"><rect x="22" y="14" width="64" height="86" rx="6"/><path d="M34 34h40M34 48h40M34 62h24"/><circle cx="82" cy="82" r="20" fill="#f5f5f7"/><path d="M73 82l6 6 12-12" stroke="#E3120B" stroke-width="2"/></svg></span><span><span class="n">02 · Инструмент</span><h2>Очистка Excel от личных данных</h2><span class="d">Перетащите файл .xlsx или .csv: телефоны, ФИО, ИНН, e-mail, СНИЛС, паспорта, карты, госномера и автор файла будут удалены. Обработка идёт локально в браузере.</span><br><span class="go">Открыть очистку →</span></span></a>
+<footer>ЕГМ НЕРУД · ноябрь 2026 · пробная версия</footer></main></body></html>
